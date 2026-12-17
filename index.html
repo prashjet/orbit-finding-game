@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Lab · Stellar orbits</title>
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="stylesheet" href="./style.css?v=18">
 </head>
 <body>
   <main>
@@ -20,19 +20,20 @@
     <button class="studioLink">Orbit Studio · 0</button>
     <button id="clear" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6 M3 11a9 9 0 1 1 2 7"/></svg>Clear orbit</button>
   </header>
+  <span id="coach" hidden aria-hidden="true"></span>
   <div id="hint" role="status">Drag anywhere to aim · Release to launch</div>
   <output id="developer" hidden></output>
   </main>
   <aside>
     <h2><button class="brief" id="sphereBrief">Level 1 · Mission</button></h2>
-    <p class="objective" id="sphereGoal"><strong>Discover four different stellar orbits.</strong> Vary the starting position, direction and speed.</p>
-    <p id="progress" role="status">0 of 4 orbits discovered</p>
+    <p class="objective" id="sphereGoal"><strong>Discover three different stellar orbits.</strong> Vary the starting position, direction and speed.</p>
+    <p id="progress" role="status">0 of 3 orbits discovered</p>
     <button id="continue" hidden>Level 2 · Flattened Galaxy →</button>
     <div id="cards"></div>
   </aside>
   <section id="space" hidden aria-label="Level 2 · Flattened Galaxy">
     <canvas id="scene" aria-label="Three-dimensional orbit. Drag to rotate."></canvas>
-    <div id="spaceTitle"><b>Orbit Lab</b> <span id="model">Spherical Galaxy</span> <button class="studioLink">Orbit Studio · 0</button><button class="brief" id="guideBrief" hidden>Mission</button></div>
+    <div id="spaceTitle"><b>Orbit Lab</b> <span id="model">Spherical Galaxy</span> <button class="studioLink">Orbit Studio · 0</button></div>
     <button id="resetView" hidden>Reset view</button>
     <div id="guide">
       <div id="intro" role="status" hidden></div>
@@ -91,18 +92,19 @@
   <script type="importmap">
     {
       "imports": {
-        "./src/catalogue.js": "./src/catalogue.js?v=13",
-        "./src/galaxy.js": "./src/galaxy.js?v=13",
-        "./src/missions.js": "./src/missions.js?v=13",
-        "./src/level3.js": "./src/level3.js?v=13",
-        "./src/level2.js": "./src/level2.js?v=13",
-        "./src/projection.js": "./src/projection.js?v=13",
-        "./src/spatial-view.js": "./src/spatial-view.js?v=13",
-        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=13",
-        "./src/previews.js": "./src/previews.js?v=13"
+        "./src/catalogue.js": "./src/catalogue.js?v=18",
+        "./src/galaxy.js": "./src/galaxy.js?v=18",
+        "./src/missions.js": "./src/missions.js?v=18",
+        "./src/level3.js": "./src/level3.js?v=18",
+        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=18",
+        "./src/level2.js": "./src/level2.js?v=18",
+        "./src/projection.js": "./src/projection.js?v=18",
+        "./src/spatial-view.js": "./src/spatial-view.js?v=18",
+        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=18",
+        "./src/previews.js": "./src/previews.js?v=18"
       }
     }
   </script>
-  <script type="module" src="./main.js?v=13"></script>
+  <script type="module" src="./main.js?v=18"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ function thickness([xx,yy,zz,xy,yz,zx]) {
 export const limits = {
   window:64, maxTime:5200, minThickness:.13, maxError:.001, radius:3.9,
   tubeSign:.98, tubeWind:.95, minTurns:2,
-  boxSign:.80, boxWind:.55, crossings:4, maxGrowth:10
+  boxSign:.80, boxWind:.55, crossings:4
 }
 
 export function classify(m, cuts=limits) {
@@ -27,7 +27,7 @@ export function classify(m, cuts=limits) {
   const axes=[0,1,2].filter(i=>m.sign[i]>=cuts.tubeSign && m.wind[i]>=cuts.tubeWind && m.turns[i]>=cuts.minTurns)
   if (axes.length===1 && axes[0]!==1) return axes[0]===0?'long':'short'
   if (m.sign.every(v=>v<cuts.boxSign) && m.wind.every(v=>v<cuts.boxWind) &&
-      m.cross.every(v=>v>=cuts.crossings) && m.growth<cuts.maxGrowth) return 'box'
+      m.cross.every(v=>v>=cuts.crossings)) return 'box'
   return '?'
 }
 
@@ -39,7 +39,10 @@ export function measure(ic,model,windows=[4,8,16,32,80],h=.01,shadow=true) {
 
 export function *recogniseTriaxial(initial,model) {
   const E=energy(initial,model)
-  if (!(E<0) || !(initial.vx || initial.vy || initial.vz) ||
+  // Only a release at the origin stays at rest. Elsewhere gravity can
+  // start a three-dimensional box orbit without an initial push.
+  const stationary=keys.every(k=>initial[k]===0)
+  if (!(E<0) || stationary ||
       clock(E)*limits.window>limits.maxTime) return {E,type:'?'}
   const [result]=yield* integrate({...initial},model,[limits.window],.01,true,true)
   return result

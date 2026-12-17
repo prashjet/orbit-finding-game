@@ -18,7 +18,7 @@ export function position(event) {
   return { x: (event.clientX-cx)/scale, y: (cy-event.clientY)/scale }
 }
 
-function screen({ x, y }) {
+export function screen({ x, y }) {
   return [cx + x*scale, cy - y*scale]
 }
 

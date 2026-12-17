@@ -23,11 +23,11 @@ test('launch records reproduce both spatial catalogues with no rounded coordinat
   }
 })
 
-test('all ten discoveries, last launch and settings survive refresh, including distinct boxes',()=>{
+test('all nine discoveries, last launch and settings survive refresh, including distinct boxes',()=>{
   const db=storage()
   const c=createCollection(db)
-  for(const type of ['radial','circular','escape','rosette']) {
-    c.offer(1,type,{x:1,y:0,vx:0,vy:{radial:0,circular:.59,escape:2,rosette:.2}[type]})
+  for(const type of ['radial','circular','rosette']) {
+    c.offer(1,type,{x:1,y:0,vx:0,vy:{radial:0,circular:.59,rosette:.2}[type]})
   }
   for(const type of Object.keys(coreTargets)) c.offer(2,type,targetStar(type))
   for(const [type,{launch}] of Object.entries(targets3)) c.offer(3,type,launch)
@@ -36,7 +36,7 @@ test('all ten discoveries, last launch and settings survive refresh, including d
   const restored=createCollection(db)
   assert.equal(restored.level,3)
   assert.deepEqual(restored.launch(3),targets3.box.launch)
-  assert.equal(restored.entries.length,10)
+  assert.equal(restored.entries.length,9)
   assert.deepEqual(restored.entries,c.entries)
   assert.deepEqual(restored.style(2,'box'),{palette:'Aurora'})
   assert.deepEqual(restored.style(3,'box'),{})
@@ -83,4 +83,18 @@ test('unreadable sessions are preserved and storage failures do not block play',
   c.offer(2,'tube',targetStar('tube'))
   assert.ok(c.warning)
   assert.equal(c.entries.length,1)
+})
+
+test('older sessions retain bound discoveries when escape retires',()=>{
+  const db=storage()
+  const c=createCollection(db)
+  c.offer(1,'radial',{x:1,y:0,vx:0,vy:0})
+  const data=JSON.parse(db.getItem('orbit-lab.session'))
+  data.orbits['1/escape']={type:'escape',level:1,initial:{x:1,y:0,vx:2,vy:0}}
+  db.setItem('orbit-lab.session',JSON.stringify(data))
+  const restored=createCollection(db)
+  assert.equal(restored.warning,'')
+  assert.deepEqual(restored.entries,c.entries)
+  restored.visit(1)
+  assert.deepEqual(JSON.parse(db.getItem('orbit-lab.session')).retiredEscape,data.orbits['1/escape'])
 })

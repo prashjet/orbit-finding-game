@@ -2,7 +2,7 @@ import { colors, axisGuide } from './axis-guide.js'
 import { paintHints, paintStart, insideHints } from './resonance-hints.js'
 import { projection, projectedAxes, arrowScale, components } from './projection.js'
 import { arrow, handle, paintStar } from './render.js'
-import { paintGalaxy, projectedAspect } from './galaxy.js'
+import { paintGalaxy, projectedAspect, visualAxisY } from './galaxy.js'
 import { parameters } from './miyamoto-nagai.js'
 
 export function viewport(canvas) {
@@ -102,7 +102,7 @@ function squeezeGuide({g,cx,cy,scale},state,project,main) {
   const vertical = state.triaxial == null ? 'z' : 'y'
   const height = radius*(vertical === 'z'
     ? projectedAspect(project,discThickness(state.flatten))
-    : 1-.26*state.triaxial)
+    : visualAxisY(state.triaxial))
   g.save()
   g.translate(cx,cy)
   g.globalAlpha = state.outline ?? state.squeezeGuide
@@ -117,6 +117,24 @@ function squeezeGuide({g,cx,cy,scale},state,project,main) {
   g.beginPath()
   g.ellipse(0,0,radius,height,0,0,2*Math.PI)
   if (height<radius-.01) g.stroke()
+  if (main && state.wireframe) {
+    // Equator and two meridians, all projected with the orbit camera.
+    g.globalAlpha = state.wireframe
+    g.strokeStyle = '#d9caff80'
+    g.lineWidth = 1
+    for (const plane of ['xy','xz','yz']) {
+      g.beginPath()
+      for (let i=0; i<=96; i++) {
+        const angle = 2*Math.PI*i/96
+        const c = Math.cos(angle), s = Math.sin(angle)
+        const u = plane==='yz' ? 0 : c
+        const v = plane==='xy' ? s : plane==='yz' ? c : 0
+        const p = project({x:(u-v)*Math.SQRT1_2, y:(u+v)*Math.SQRT1_2, z:plane==='xy' ? 0 : s})
+        g.lineTo(radius*p.x,-radius*p.y)
+      }
+      g.stroke()
+    }
+  }
   if (!main || !state.squeezeGuide) {
     g.restore()
     return

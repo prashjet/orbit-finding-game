@@ -22,12 +22,6 @@ const examples = {
     duration: 45.25,
     hint: 'Try changing the angle of a sideways launch. Watch where the star turns back each time.',
     explanation: 'The star swings in and out. In this extended galaxy, the direction of closest approach shifts, tracing petals over time.'
-  },
-  escape: {
-    star: { x: -2.5, y: -1, vx: 0.95, vy: 0 },
-    duration: 6,
-    hint: 'Compare two launches from the same spot. How does a longer arrow affect how far the star travels?',
-    explanation: 'The star has enough speed to travel away forever, even as gravity slows it down on the way out.'
   }
 }
 
@@ -113,9 +107,9 @@ function reveal(record) {
   card.querySelector('strong').textContent = name(type)
   card.querySelector('small').textContent = '✓ Discovered'
   card.querySelector('em').textContent = 'Explain orbit'
-  progress.textContent = count + ' of 4 orbits discovered'
+  progress.textContent = count + ' of 3 orbits discovered'
   if (count === cards.size) {
-    progress.textContent = '★ All 4 orbits discovered!'
+    progress.textContent = '★ All 3 orbits discovered!'
     document.querySelector('#sphereGoal').textContent =
       'You found very different paths in the same galaxy just by changing the star’s starting position and velocity.'
     document.querySelector('#continue').hidden = false

@@ -17,6 +17,8 @@ const speed = 6  // simulation time units per real second
 const velocityScale = 2.4  // world units of drag per unit speed
 
 // The launch vector is stored in world units, independently of the moving star.
+let lesson = null
+const coach = document.querySelector('#coach')
 let inSpace = false
 let loadingSpace = false
 let launch = null
@@ -28,6 +30,7 @@ let remaining
 let initial
 let result
 let elapsed
+let escapeNotice = 0
 let escaped
 let announced
 const developer = document.querySelector('#developer')
@@ -48,7 +51,31 @@ function diagnostics() {
   ].join('\n')
 }
 
+function teach(step) {
+  lesson = step
+  coach.hidden = !step
+  if (step === 'velocity') {
+    launch = {x:-2,y:0,dx:.6,dy:1.4}
+    hint.textContent = '1 / 2   Drag the cyan arrowhead to launch your star. A longer arrow means more speed.'
+    view.resize()
+  } else if (step === 'position') {
+    hint.textContent = '2 / 2   Drag the gold ring to move the starting point. The velocity stays the same.'
+  } else {
+    view.resize()
+    hint.textContent = 'Find three different paths. Adjust the ring or arrow, or drag elsewhere to start again.'
+  }
+  redraw()
+}
+
 function redraw() {
+  if (lesson) {
+    const tip = lesson === 'velocity'
+    const p = drag?.preview ?? launch
+    const [x,y] = view.screen({x:p.x+(tip?p.dx:0), y:p.y+(tip?p.dy:0)})
+    coach.style.left = x+'px'
+    coach.style.top = y+'px'
+    coach.style.color = tip ? '#abf5ff' : '#ffda80'
+  }
   view.draw(drag ? null : star, drag ? drag.preview : launch)
 }
 
@@ -85,9 +112,10 @@ canvas.addEventListener('pointerdown', event => {
   if (inSpace || loadingSpace || drag || event.button !== 0) return
   collection.cancel()
   const mode = view.hitTest(event, launch) ?? 'new'
+  if (lesson && mode !== lesson) return
   const start = view.position(event)
   const preview = mode === 'new' ? { ...start, dx: 0, dy: 0 } : { ...launch }
-  drag = { id: event.pointerId, mode, start, preview, message: hint.textContent }
+  drag = { id: event.pointerId, px:event.clientX, py:event.clientY, mode, start, preview, message: hint.textContent }
   cancelAnimationFrame(frame)
   canvas.setPointerCapture(event.pointerId)
   canvas.style.cursor = 'grabbing'
@@ -106,7 +134,8 @@ canvas.addEventListener('pointermove', event => {
   }
 })
 
-canvas.addEventListener('lostpointercapture', event => {
+canvas.addEventListener('lostpointercapture', cancelDrag)
+function cancelDrag(event) {
   if (event.pointerId !== drag?.id) return
   // A cancelled gesture leaves both trails and the running orbit intact.
   hint.textContent = drag.message
@@ -117,17 +146,29 @@ canvas.addEventListener('lostpointercapture', event => {
     lastTime = performance.now()
     frame = requestAnimationFrame(animate)
   }
-})
+}
 
 canvas.addEventListener('pointerup', event => {
   if (event.pointerId !== drag?.id) return
   updatePreview(event)
-  view.startTrail(launch !== null)
+  if (lesson && Math.hypot(event.clientX-drag.px,event.clientY-drag.py)<5) {
+    // A tap leaves the highlighted task in place.
+    cancelDrag(event)
+    return
+  }
+  view.startTrail(star !== null)
   launch = drag.preview
   drag = null
   canvas.style.cursor = view.hitTest(event, launch) ? 'grab' : 'crosshair'
   launchStar()
-  collection.visit(1,initial)
+  if (lesson === 'velocity') {
+    announced = true
+    clear.disabled = true
+    teach('position')
+  } else {
+    if (lesson) teach(null)
+    collection.visit(1,initial)
+  }
 })
 
 function launchStar() {
@@ -138,6 +179,7 @@ function launchStar() {
   result = analyse(initial)
   diagnostics()
   elapsed = 0
+  escapeNotice = 0
   escaped = false
   announced = false
   hint.textContent = 'Drag the ring or arrow · Drag elsewhere for a new star'
@@ -175,14 +217,21 @@ function animate(now) {
     const outward = star.x*star.vx + star.y*star.vy > 0
     escaped = result.type === 'escape' && outward && view.outside(star)
   }
-  // Count visible animation time, including a pause on a completed escape trail.
-  if (!announced && elapsed >= 2.8) {
+  if (escaped) {
+    const notice = 'Too fast! Your star escaped the galaxy. Try a shorter arrow.'
+    if (!escapeNotice) hint.textContent = lesson
+      ? 'This star escaped! Now drag the gold ring to change where it starts.'
+      : notice
+    escapeNotice += seconds
+    if (lesson || escapeNotice >= 4) {
+      if (hint.textContent === notice) hint.textContent = instructions
+      frame = null
+      return
+    }
+  }
+  if (!announced && result.type !== 'escape' && elapsed >= 2.8) {
     announced = true
     discover(result.type, initial)
-  }
-  if (escaped && announced) {
-    frame = null
-    return
   }
   frame = requestAnimationFrame(animate)
 }
@@ -263,13 +312,13 @@ if (level === '1-end') {
   launchStar()
   remaining = 30 // Draw a few turns on the first frame.
   announced = true
-  hint.textContent = 'All four paths found! Choose Level 2 to see what changes.'
+  hint.textContent = 'All three paths found! Choose Level 2 to see what changes.'
 } else if (level === '2-end') await enterSpace(true,level)
 else if (level === '3') showMission('third', {onContinue:()=>enterSpace(true,level)})
 else if (level === '2') showMission('disc', {onContinue:()=>enterSpace(true)})
 else if (collection.level===2 && !collection.launch(2)) await enterSpace(true)
 else if (collection.level>1) await enterSpace(true,'resume')
-else if (!collection.returning || collection.warning) showMission('sphere')
+else if (!collection.returning || collection.warning) showMission('sphere',{onContinue:()=>teach('velocity')})
 
 document.querySelector('#sphereBrief').onclick = () => {
   if (!drag) showMission('sphere', { review: true })

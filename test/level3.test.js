@@ -4,7 +4,7 @@ import { triaxial,field } from '../src/triaxial.js'
 import { classify,measure,recogniseTriaxial } from '../src/triaxial-classification.js'
 import { reference,comparison,targets3,editorScale } from '../src/level3.js'
 import { edit,projection } from '../src/projection.js'
-import { shapeTransform } from '../src/galaxy.js'
+import { shapeTransform, visualAxisY } from '../src/galaxy.js'
 import { energy } from '../src/physics.js'
 
 function recognise(s) {
@@ -26,14 +26,34 @@ for (const [type,{launch}] of Object.entries(targets3)) {
   })
 }
 
+test('large separation growth is diagnostic only for a box',()=>{
+  const m=recognise({x:.5,y:.6,z:.88,vx:.03,vy:.02,vz:-.01})
+  assert.ok(m.growth>10)
+  assert.equal(m.type,'box')
+  assert.equal(classify({...m,wind:[0,.55,0]}),'?')
+  assert.equal(classify({...m,sign:[0,.80,0]}),'?')
+  assert.equal(classify({...m,cross:[4,3,4]}),'?')
+})
+
 test('ambiguous, stationary, unbound, thin and intermediate-axis launches earn nothing',()=>{
-  const uncertain={x:.5,y:.6,z:.88,vx:.03,vy:.02,vz:-.01}
-  for(const s of [uncertain,reference,{...reference,vy:0},{...reference,vx:3},{...targets3.box.launch,vx:0,vy:0}])
+  const uncertain={x:.5,y:.6,z:.88,vx:.25,vy:.02,vz:-.01}
+  for(const s of [uncertain,reference,{...reference,vy:0},{...reference,vx:3},{...reference,x:0,vy:0}])
     assert.equal(recognise(s).type,'?')
   const m=recognise(targets3.short.launch)
   assert.equal(classify({...m,sign:[0,1,0],wind:[0,1,0],turns:[0,10,0]}),'?')
   assert.equal(classify({...m,thin:.129}),'?')
   assert.equal(classify({...m,error:.002}),'?')
+})
+
+test('a three-dimensional release from rest can earn a box without a minimum push',()=>{
+  const drop={...targets3.box.launch,vx:0,vy:0,vz:0}
+  assert.equal(recognise(drop).type,'box')
+  assert.equal(recognise({...drop,vx:1e-8}).type,'box')
+  assert.equal(measure(Object.values(drop),triaxial,[200])[0].type,'box')
+  for (const axis of ['x','y','z']) {
+    assert.equal(recognise({...drop,[axis]:0}).type,'?')
+  }
+  assert.equal(recognise({...drop,z:.01}).type,'?')
 })
 
 test('the third projection edits y-z, preserving x and vx and the other handle',()=>{
@@ -48,8 +68,14 @@ test('the third projection edits y-z, preserving x and vx and the other handle',
   assert.ok(Math.abs(end.x-p.y)<1e-12 && Math.abs(end.y-p.z)<1e-12)
 })
 
+test('the visual squeeze changes only y, from a circular disc to a 0.55 oval',()=>{
+  assert.equal(visualAxisY(0),1)
+  assert.equal(visualAxisY(.5),.775)
+  assert.equal(visualAxisY(1),.55)
+})
+
 test('glow has distinct face, edge and end ratios and follows the camera',()=>{
-  for (const [yaw,tilt,width,height] of [[0,0,1,.74],[0,Math.PI/2,1,.2],[-Math.PI/2,Math.PI/2,.74,.2]]){
+  for (const [yaw,tilt,width,height] of [[0,0,1,.55],[0,Math.PI/2,1,.2],[-Math.PI/2,Math.PI/2,.55,.2]]){
     const g={transform(a,b,c,d){assert.ok(Math.abs(a-width)+Math.abs(d-height)+Math.abs(b)<1e-12)}}
     shapeTransform(g,projection(yaw,tilt),.2,1)
   }

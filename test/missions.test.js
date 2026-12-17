@@ -19,7 +19,7 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   }
   const nodes = {
     '#shapes':{}, '#missionHeading':{},
-    '#sky':canvas, '#mission':panel, '#clear':{addEventListener(){}},
+    '#coach':{style:{}}, '#sky':canvas, '#mission':panel, '#clear':{addEventListener(){}},
     '#hint':{textContent:'Launch'}, '#cards':{append(){}},
     '#progress':{}, '#developer':{}, '#sphereBrief':{}, '#continue':{hidden:true},
     '#missionAction':{}, '#missionLabel':{},
@@ -49,8 +49,19 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   action.onclick()
   assert.ok(!panel.open)
   const click={clientX:600,clientY:400,pointerId:1,button:0}
+  assert.match(nodes['#hint'].textContent,/cyan arrowhead/)
   events.pointerdown(click)
   events.pointerup(click)
+  assert.equal(nodes['#coach'].hidden,false)
+  events.pointerdown({...click,clientX:260,clientY:260})
+  events.pointerup({...click,clientX:200,clientY:280})
+  assert.match(nodes['#hint'].textContent,/gold ring/)
+  events.pointerdown({...click,clientX:200})
+  events.pointerup({...click,clientX:240})
+  assert.equal(nodes['#coach'].hidden,true)
+  const {collection}=await import('../src/collection.js')
+  assert.equal(collection.launch(1).vy,.5)
+  assert.equal(collection.launch(1).x,-1.6)
   let time=performance.now()
   function watch(n) {
     for(let i=0;i<n;i++) frame(time+=100)
@@ -68,11 +79,11 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   assert.ok(nodes['#continue'].hidden)
   assert.doesNotMatch(nodes['#hint'].textContent,/discovered/)
   watch(10)
-  assert.equal(nodes['#progress'].textContent,'1 of 4 orbits discovered')
+  assert.equal(nodes['#progress'].textContent,'1 of 3 orbits discovered')
   assert.ok(!panel.open)
   nodes['#sphereBrief'].onclick()
   action.onclick()
-  assert.equal(nodes['#progress'].textContent,'1 of 4 orbits discovered')
+  assert.equal(nodes['#progress'].textContent,'1 of 3 orbits discovered')
 })
 
 test('only the first briefing advances the stage', async t=>{

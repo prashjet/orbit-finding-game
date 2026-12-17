@@ -15,6 +15,13 @@ const stars = Array.from({ length: 6000 }, () => ({
   size: .5 + Math.random()**5*1.5, alpha: Math.random()**3*.8
 }))
 
+// Visual y/x ratio of the particle cloud, glow and squeeze outline.
+// The gravitational field has its own independent parameters.
+export function visualAxisY(amount) {
+  const finalRatio = .55
+  return 1 - (1-finalRatio)*amount
+}
+
 export function projectedAspect(project, thickness) {
   // Project the vertical semi-axis and both in-plane semi-axes of the
   // oblate glow with the very same linear map used for the particles.
@@ -42,7 +49,8 @@ export function paintGalaxy(view, project, thickness, amount=0) {
   g.translate(cx, cy)
   shapeTransform(g,project,thickness,amount)
   g.fillStyle = galaxyGlow(g, scale*5)
-  const extent = Math.hypot(width,height)/Math.min(.74,thickness)
+  const axisY = visualAxisY(amount)
+  const extent = Math.hypot(width,height)/Math.min(axisY,thickness)
   g.fillRect(-extent,-extent,2*extent,2*extent)
   g.restore()
 
@@ -55,7 +63,7 @@ export function paintGalaxy(view, project, thickness, amount=0) {
   g.globalAlpha = 1
   g.fillStyle = '#fff2ff35'
   for (const { x, y, z, size } of particles) {
-    const p = project({ x, y:y*(1-.26*amount), z: z*thickness })
+    const p = project({ x, y:y*axisY, z: z*thickness })
     g.fillRect(cx + p.x*scale, cy - p.y*scale, size, size)
   }
 }
@@ -68,7 +76,7 @@ export function shapeTransform(g, project, thickness, amount) {
     return
   }
   const axes = [
-    project({x:1,y:0,z:0}), project({x:0,y:1-.26*amount,z:0}),
+    project({x:1,y:0,z:0}), project({x:0,y:visualAxisY(amount),z:0}),
     project({x:0,y:0,z:thickness})
   ]
   const a = Math.hypot(...axes.map(p=>p.x))

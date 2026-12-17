@@ -42,6 +42,10 @@ and scale. Animated gallery, editing, QR sharing and export are pending.
 
 ## Level 1 · Spherical Galaxy
 
+On a new session, drag the highlighted cyan arrowhead, then move the
+gold ring to change the starting position at fixed velocity. The second
+launch opens the three discovery cards and can earn a discovery.
+
 Press anywhere to place the star, drag in the direction you want it to move,
 then release. A longer arrow gives a higher speed. Try copying the dotted
 example, then shorten the arrow. A click without dragging drops the star
@@ -54,13 +58,12 @@ ring for position. Release to restart. Try changing just the arrow length
 and comparing the gold trail with the previous attempt in muted blue.
 Dragging elsewhere starts a new star. **Clear orbit** removes both trails.
 
-### Discover all four orbits
+### Discover all three orbits
 
-Try to match the four catalogue paths in any order. Select any card for a
+Try to match the three catalogue paths in any order. Select any card for a
 hint from the start. Discovering a path reveals its scientific name and
 physics explanation. Select the card again to review the explanation. Let each launch run for
-2.8 seconds of animation before editing it. Leaving the view early still
-counts for escape. Each gold thumbnail replays the saved
+2.8 seconds of animation before editing it. An escaping star gives feedback without adding a discovery. Each gold thumbnail replays the saved
 initial conditions with the same integrator, scaled to fit. Its time span
 can differ from the visible trail. Clearing keeps saved discoveries.
 
@@ -69,21 +72,22 @@ and classification. The readout updates on release.
 
 ## Level 2 · Flattened Galaxy
 
-After all four discoveries, choose **Level 2 · Flattened Galaxy →**. The next briefing
+After all three discoveries, choose **Level 2 · Flattened Galaxy →**. The next briefing
 opens over the current orbit. Choose **Explore the Flattened Galaxy** to begin the transition.
 
 Use `?level=1-end` to replay from a completed catalogue with a live rosette.
 
-1. The camera tilts while the galaxy is spherical and both fixed projections
-   appear. All three outlines stay round for a pause. With the camera still, blue arrows show compression along z
-   against a dashed outline of the sphere. A new circular reference orbit replaces the last student launch and stays frozen during compression.
+1. A circular reference orbit replaces the last student launch face-on.
+   Great circles show the spherical galaxy during the turn to edge-on.
+   The main view matches the x–z panel while the galaxy flattens along z
+   from a circle to a 5:1 ellipse. The camera then returns to an incline.
    Integration then restarts in the static Miyamoto–Nagai field from the
    reference launch with z = vz = 0. The gold path retraces the old blue
    one because the default fields agree in the plane.
 2. Drag the main view to inspect the orbit. The two lower views remain
    fixed and read-only. **Reset view** restores the original oblique angle.
    After turning the camera about 17 degrees, release to reveal **Continue**.
-3. Choose **Continue** to activate the two editors. Pull the cyan tip up
+3. Choose **Continue** to activate the two editors. Pull the cyan dot up
    or down in the highlighted edge-on panel to give the star vertical
    velocity. If the arrow has zero length, grab the dot inside the gold ring.
 
@@ -151,9 +155,9 @@ view to the fixed projections in turn, blue for face-on (z), green for
 edge-on (y) and red for end-on (x). The orbit stays fixed throughout the
 camera tour. The full sequence takes about 23 seconds. The final gold path continues
 in the fixed triaxial model. Reduced motion shows the comparison in stages.
-The glow and particle cloud share qualitative semiaxes 1, 0.74 and 0.2
-at the end. They illustrate the axes of the field rather than measured
-stellar density. The projected covariance of the ellipsoid determines
+The glow and particle cloud share qualitative semiaxes 1, 0.55 and 0.2
+at the end. These proportions illustrate the symmetry of the model.
+They are independent of its equipotential and mass density contours. The projected covariance of the ellipsoid determines
 the orientation and foreshortening of the glow.
 
 All three lower panels share a single state. Dragging in x–y keeps z and vz
@@ -186,15 +190,22 @@ The game and offline scripts share `src/triaxial.js` and
 `src/triaxial-classification.js`. The field uses GM = 1, b = 0.2,
 a_y = 0.4 and a_z = 0.8. The a_y = 0 limit uses Level 2 directly.
 T = 2π(1 + (−2E)^−1.5) is a characteristic clock in game units.
-The game uses the original survey cuts in `limits`, including minimum
+The game uses the morphology cuts in `limits`, including minimum
 thickness 0.13, tube sign persistence 0.98, winding coherence 0.95 and
 at least two net turns. Only x and z tubes qualify. Boxes require four
-crossings per coordinate, low persistence and coherence and log separation
-growth below 10. This finite-time test can include resonant or irregular
-box-like paths. Unbound launches, zero velocity and windows over 5,200
-time units are left unclassified. The field never rotates.
+crossings per coordinate, sign persistence below 0.80 and winding coherence
+below 0.55 about every axis. Log separation growth is diagnostic only.
+This finite-time test can include resonant or irregular box-like paths. A star released from rest away from the centre can
+earn a box discovery. It must still pass the same three-dimensional
+motion tests. A star at rest at the centre, unbound launches and windows
+over 5,200 time units are left unclassified. The field never rotates.
 
-The table shows confirmed awards / early awards on the same 960 starts.
+On the 216 releases from rest with each coordinate in {0.25, 0.5, 0.75,
+1, 1.25, 1.5}, the game recognises 180 boxes, up from 87 with the old
+growth cutoff. This grid does not estimate student success rates.
+
+The historical table below reports confirmed awards / early awards on
+960 starts **with the old log growth cutoff of 10**.
 The 200T reference contains 93 short tubes, 318 long tubes and 174 boxes.
 Other early awards became ambiguous at 200T. None switched named family.
 
@@ -204,14 +215,14 @@ Other early awards became ambiguous at 200T. None switched named family.
 | 32T | 90/97 | 318/346 | 174/283 | 2.20 / 4.43 ms |
 | 64T | 91/95 | 318/336 | 174/235 | 4.46 / 9.00 ms |
 
-**64T** reduces early box awards that fail the longer check and misses only
+In that survey, **64T** reduced early box awards that fail the longer check and missed only
 two reference short tubes. The iterator yields every 4,000 steps. All 960
 labels agreed with the 64T batch run. The median / p95 iterator calls took
 0.18 / 0.22 ms, with a 48 ms outlier. The shared animation loop checks a
 soft 1.5 ms budget between calls. Launch edits discard unfinished work
 and pending awards. The live path runs for about 3T, clamped to 4–9 real
 seconds, before a discovery. These timings exclude browser rendering.
-Reproduce [the timings](exploration/triaxial/durations.txt) by running
+Benchmark the current criteria by running
 `node durations.mjs` from `exploration/triaxial` after regenerating the
 survey and validation data as described in the report.
 

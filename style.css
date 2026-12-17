@@ -78,7 +78,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
 :is(#cards, #spaceCards, #thirdCards) {
   flex: 1;
   display: grid;
-  grid-template-rows: repeat(4, minmax(94px, 1fr));
+  grid-template-rows: repeat(3, minmax(94px, 1fr));
   gap: 12px;
   max-height: 680px;
 }
@@ -129,7 +129,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
   :is(#cards, #spaceCards, #thirdCards) {
     margin-top: 9px;
     grid-column: 1 / -1;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     grid-template-rows: auto;
     gap: 5px;
   }
@@ -143,7 +143,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
   body { grid-template-columns: 1fr 205px; }
   aside { padding: 8px; }
   :is(#progress, #spaceProgress, #thirdProgress) { margin: 2px 0 6px; font-size: 12px; }
-  :is(#cards, #spaceCards, #thirdCards) { gap: 4px; grid-template-rows: repeat(4, minmax(64px, 1fr)); }
+  :is(#cards, #spaceCards, #thirdCards) { gap: 4px; grid-template-rows: repeat(3, minmax(64px, 1fr)); }
   :is(#cards, #spaceCards, #thirdCards) button { padding: 2px; gap: 0 4px; grid-template-columns: 32% 1fr; }
   :is(#cards, #spaceCards, #thirdCards) strong { font-size: 13px; }
   :is(#cards, #spaceCards, #thirdCards) small, :is(#cards, #spaceCards, #thirdCards) em { font-size: 11px; }
@@ -322,7 +322,7 @@ button.brief {
   width: 15px;
 }
 button.brief:hover { background: transparent; color: white; text-decoration: underline; }
-#guideBrief { margin-top: 4px; }
+#space:is(.introducing,.comparing) .studioLink { display: none; }
 .objective { margin: 5px 0; font-size: 14px; color: #c6c4df; line-height: 1.4; grid-column: 1 / -1; }
 .objective strong { display: block; font-size: 17px; color: white; }
 @media (max-width: 720px) and (orientation: portrait) {
@@ -438,7 +438,7 @@ button.studioLink {
 #resume button { margin: 12px 0 0; }
 #resumeGame { color:#18132e; background:#ffda80; }
 #collection { clear:both; display:grid; grid-template-columns:1fr; gap:10px; }
-#collection:has(h3) { grid-template-columns: repeat(4,1fr); }
+#collection:has(h3) { grid-template-columns: repeat(3,1fr); }
 #collection h3 { grid-column:1/-1; margin:10px 0 0; color:#d5c7ff; font-size:15px; }
 #collection figure { background:#0a092080; border-radius:14px; text-align:center; font-size:13px; margin:0; padding:8px; }
 #collection canvas { width:100%; }
@@ -462,4 +462,18 @@ button.studioLink {
   header h1 {display:none;}
   header .studioLink {margin-left:0;}
   #clear {margin-left:auto;}
+}
+
+/* The first two gestures use the same handles as free exploration. */
+main:has(#coach:not([hidden])) { grid-column:1/-1; grid-row:1/-1; }
+main:has(#coach:not([hidden])) + aside,
+main:has(#coach:not([hidden])) #clear { display:none; }
+#coach {
+  position:absolute; pointer-events:none; width:42px; height:42px;
+  transform:translate(-50%,-50%); border:2px solid; border-radius:50%;
+  box-shadow:0 0 16px currentColor;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #coach { animation:coach 1.6s ease-in-out infinite; }
+  @keyframes coach { 50% { transform:translate(-50%,-50%) scale(1.24); opacity:.52; } }
 }

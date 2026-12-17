@@ -26,7 +26,6 @@ export function startLevel2(frozen, onSphere, entry) {
   const section = document.querySelector('#space')
   const scene = document.querySelector('#scene')
   const intro = document.querySelector('#intro')
-  const guideBrief = document.querySelector('#guideBrief')
   const guide = document.querySelector('#guide')
   const next = document.querySelector('#nextStage')
   const reset = document.querySelector('#resetView')
@@ -81,14 +80,14 @@ export function startLevel2(frozen, onSphere, entry) {
   const developer = new URLSearchParams(window.location.search).has('dev')
   const previews = createPreviews()
   let discover = null
+  const escapeNotice = 'Too fast! This star is escaping the galaxy. Try a shorter arrow.'
   let pending = null
   let check = null
 
   function review(stage) {
     if (!drag && !rotation) showMission(stage, { review: true })
   }
-  guideBrief.onclick = () => review('disc')
-  document.querySelector('#discBrief').onclick = guideBrief.onclick
+  document.querySelector('#discBrief').onclick = () => review('disc')
   function unlockThird() {
     document.querySelector('#discGoal').hidden = true
     toThird.hidden = false
@@ -164,7 +163,7 @@ export function startLevel2(frozen, onSphere, entry) {
     section.classList.add('comparing')
     discCatalogue.inert = true
     intro.hidden = false
-    guideBrief.hidden = next.hidden = true
+    next.hidden = true
   }
 
   function compareFrame(seconds) {
@@ -327,7 +326,6 @@ export function startLevel2(frozen, onSphere, entry) {
     recognise()
     relaunched = now
     reset.hidden = false
-    guideBrief.hidden = false
     explainingPath = Boolean(frozen)
     intro.textContent = explainingPath
       ? 'Same launch, same path! In these two galaxies, gravity in the middle plane is identical.'
@@ -342,7 +340,7 @@ export function startLevel2(frozen, onSphere, entry) {
     section.classList.add('editable', 'highlight')
     panels.y.setAttribute('aria-label', 'Edit position and velocity in x and y')
     panels.z.setAttribute('aria-label', 'Edit position and velocity in x and z')
-    intro.textContent = 'What happens outside the plane? Drag the cyan tip up or down in the edge-on view to launch your star out of the plane.'
+    intro.textContent = 'Drag the cyan dot inside the gold ring up or down in the edge-on view to launch your star out of the plane.'
     intro.hidden = false
   }
 
@@ -398,7 +396,7 @@ export function startLevel2(frozen, onSphere, entry) {
     if (discover) guide.classList.add('dismissed')
     recognise()
     if (energy(state.initial, third ? triaxial : disc) >= 0) {
-      message('This star is escaping the galaxy. Shorten the velocity arrow to try a slower launch.')
+      message(escapeNotice)
     }
   }
 
@@ -427,7 +425,6 @@ export function startLevel2(frozen, onSphere, entry) {
       if (!third && !discover && state.initial.vz !== 0) {
         section.classList.remove('highlight')
         section.classList.add('playing')
-        guideBrief.hidden = true
         document.querySelector('#spaceCatalogue').hidden = false
         discover = createSpatialCatalogue(message,unlockThird,previews)
         resize()
@@ -473,7 +470,10 @@ export function startLevel2(frozen, onSphere, entry) {
     }
     const elapsed = Math.max(0, now-started)/1000
     // Reduced motion holds stills of the same two shapes.
-    const time = !frozen ? 10 : reduced ? (elapsed < 3 ? 4 : elapsed < 6 ? 8.5 : 10) : elapsed
+    const finish = 13
+    const time = !frozen ? finish : reduced
+      ? [3.5, 6, 10, finish][Math.min(3,Math.floor(elapsed/2.5))]
+      : elapsed
     const height = main.height*.65
     const scale = Math.min(main.width, height)/8
 
@@ -481,7 +481,12 @@ export function startLevel2(frozen, onSphere, entry) {
       // One camera move for the cloud, orbit and launch marker. The force
       // changes only when the visual transition is complete.
       const move = ease((time-.4)/1.8)
-      tilt = homeTilt*move
+      // Finish the circle face-on, then hold the x–z view through the squeeze.
+      const turn = ease((time-3.6)/2)
+      const returnView = ease((time-10.7)/1.8)
+      tilt = Math.PI/2*turn + (homeTilt-Math.PI/2)*returnView
+      section.classList.toggle('match-edge',time>=5.6 && time<10.7)
+      section.classList.toggle('introducing',time<finish)
       main.cx = main.width/2
       main.cy = height/2
       main.scale = scale
@@ -502,23 +507,29 @@ export function startLevel2(frozen, onSphere, entry) {
         circleComplete = time >= 3.4
       }
       // Lock the camera before compressing along z.
-      const fade = 1-ease((time-9)/.6)
-      state.outline = ease((time-.4)/.6)*fade
-      state.squeezeGuide = ease((time-4.8)/.6)*fade
-      state.flatten = ease((time-5.8)/2.6)
-      if (time >= .4 && time < 10) {
-        const text = time < 4.8
+      const fade = 1-ease((time-10.1)/.6)
+      state.outline = ease((time-2.8)/.6)*fade
+      state.wireframe = ease((time-2.8)/.6)*(1-ease((time-6.2)/.6))
+      state.squeezeGuide = ease((time-6.3)/.6)*fade
+      state.flatten = ease((time-7)/2.6)
+      if (time >= 3.4) state.opacity = 1-.65*(turn-returnView)
+      if (time >= .4 && time < finish) {
+        const text = time < 3.6
           ? 'Our galaxy is still a sphere. Let’s launch a new star on a circular orbit.'
-          : 'Now watch the galaxy flatten along the blue z-axis. The dashed circle marks its original shape.'
+          : time < 6.3
+          ? 'Watch the orbit narrow to a line as we turn edge-on. The galaxy stays round.'
+          : time < 10.7
+          ? 'Watch the galaxy flatten along the blue z-axis. The dashed circle marks its original shape.'
+          : 'Let’s look at the flattened galaxy from an angle.'
         if (intro.textContent !== text) intro.textContent = text
         intro.hidden = false
       }
-      if (time >= 8.4 && model.textContent !== 'Flattened Galaxy') model.textContent = 'Flattened Galaxy'
+      if (time >= 9.6 && model.textContent !== 'Flattened Galaxy') model.textContent = 'Flattened Galaxy'
       state.marker = state.comparison = 1-ease((time-.4)/1)
-      state.recolour = ease((time-9.5)/.5)
+      state.recolour = ease((time-12.5)/.5)
       if (time >= 1.4) state.brightness = 1-state.recolour
       if (time >= 1.55) section.classList.add('ready')
-      if (time >= 10) startDisc(now)
+      if (time >= finish) startDisc(now)
     } else if (morph) {
       compareFrame(seconds)
       main.cx = main.width/2
@@ -534,6 +545,7 @@ export function startLevel2(frozen, onSphere, entry) {
       }
       state.brightness = ease((now-relaunched)/300)
       if (!drag) advance(seconds)
+      if (steps*dt >= 4*speed && intro.textContent === escapeNotice) guide.classList.add('dismissed')
       if (!drag && check) runCheck()
       if (!drag && !rotation && pending && steps*dt >= pending.delay*speed) {
         if (third) discoverThird(pending.result,state.initial)
@@ -567,7 +579,6 @@ export function startLevel2(frozen, onSphere, entry) {
   document.querySelector('aside').inert = true
   if (entry === '3' || entry === '2-end' || entry === 'resume') {
     section.classList.add('playing','editable')
-    guideBrief.hidden = true
     discCatalogue.hidden = false
     toThird.hidden = entry !== '3'
     panels.y.setAttribute('aria-label','Edit position and velocity in x and y')

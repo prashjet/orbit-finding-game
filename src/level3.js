@@ -22,7 +22,7 @@ export const targets3 = {
   box: {
     name:'Three-dimensional box orbit',
     launch:{x:.53,y:.28,z:.4,vx:.05,vy:.03,vz:0},
-    hint:'Try placing the star away from all three principal planes and giving it very little initial velocity.',
+    hint:'Move the gold ring a little off centre in all three directions. Try very short arrows, or let gravity start the star from rest.',
     explanation:'The star moves back and forth in three directions, exploring a box-shaped region without circling any one axis.'
   }
 }

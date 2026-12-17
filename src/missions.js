@@ -4,7 +4,7 @@ const stages = {
     label: 'Level 1 · Spherical Galaxy',
     title: 'How do stars move around a galaxy?',
     context: 'Galaxies contain billions of stars, each following its own orbit. Where a star starts, how fast it moves and which way it heads can all change its path.',
-    mission: 'Discover four different kinds of stellar orbit. Experiment with the star’s starting position and velocity to match the paths on the cards.',
+    mission: 'Discover three different kinds of stellar orbit. Experiment with the star’s starting position and velocity to match the paths on the cards.',
     action: 'Start exploring'
   },
   disc: {

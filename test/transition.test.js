@@ -59,7 +59,7 @@ async function runTransition(t,direct) {
     '#thirdCatalogue':element(), '#thirdProgress':{parentElement:element()},
     '#backSphere':element(), '#backDisc':element(), '#thirdBrief':element(),
     '#toThird':element(), '#endPanel':element(), '#end':canvas(),
-    '#guideBrief':element(), '#discBrief':element(), '#discGoal':element(),
+    '#discBrief':element(), '#discGoal':element(),
     '#mission':{open:false, showModal(){this.open=true}, close(){this.open=false}},
     '#missionLabel':{}, '#missionTitle':{}, '#missionContext':{}, '#missionGoal':{},
     '#missionAction':{},
@@ -68,7 +68,7 @@ async function runTransition(t,direct) {
     '#spaceDiagnostics': diagnostics,
     '#space': space, '#scene': scene, '#face': face, '#edge': edge,
     '#intro': intro, '#nextStage': next, '#guide': element(), '#resetView': element(),
-    '#model': element(), '#sky': canvas(800,800), main: element(), aside: element()
+    '#model': element(), '#coach':{style:{}}, '#sky': canvas(800,800), main: element(), aside: element()
   }
   let frame
   const globals = {
@@ -93,7 +93,7 @@ async function runTransition(t,direct) {
     await import('../main.js?sphere')
     frame(performance.now()+50)
     assert.ok(!panel.open && !nodes['#continue'].hidden)
-    assert.match(nodes['#progress'].textContent,/All 4/)
+    assert.match(nodes['#progress'].textContent,/All 3/)
     assert.ok(nodes['#sky'].context.star)
     nodes['#continue'].onclick()
     assert.equal(action.textContent,'Explore the Flattened Galaxy')
@@ -150,6 +150,8 @@ async function runTransition(t,direct) {
   await import('../main.js')
   action.onclick()
   const sky=nodes['#sky']
+  sky.onpointerdown({button:0,pointerId:1,clientX:260,clientY:260})
+  sky.onpointerup({pointerId:1,clientX:210,clientY:240})
   sky.onpointerdown({button:0,pointerId:1,clientX:200,clientY:400})
   sky.onpointerup({pointerId:1,clientX:200,clientY:40})
   nodes['#continue'].onclick()
@@ -163,17 +165,24 @@ async function runTransition(t,direct) {
   assert.ok(!intro.hidden && next.hidden)
   assert.match(intro.textContent,/still a sphere/)
   frame(beginning + 3500)
+  assert.ok(!space.classList.contains('match-edge'))
+  frame(beginning + 6000)
+  assert.ok(space.classList.contains('match-edge'))
+  assert.match(intro.textContent,/edge-on/)
   const frozenStar = scene.context.star
-  frame(beginning + 4600)
   for (const view of [scene,face,edge]) assert.ok(Math.abs(view.context.aspect-1)<1e-10)
-  frame(beginning + 8500)
+  frame(beginning + 8300)
+  assert.ok(Math.abs(scene.context.aspect-edge.context.aspect)<1e-10)
+  assert.ok(scene.context.aspect>.2 && scene.context.aspect<1)
+  frame(beginning + 9900)
   assert.equal(face.context.aspect,1)
   assert.ok(Math.abs(edge.context.aspect-.2)<1e-10)
-  assert.ok(scene.context.aspect>.2 && scene.context.aspect<1)
+  assert.equal(scene.context.aspect,edge.context.aspect)
   assert.match(intro.textContent,/blue z-axis/)
   assert.deepEqual(scene.context.star, frozenStar)
-  const start = beginning + 7500
+  const start = beginning + 10500
   frame(start + 2600)
+  assert.ok(!space.classList.contains('match-edge'))
   assert.match(intro.textContent,/same path/)
   assert.deepEqual(edge.context.star, [286, 120])
   assert.deepEqual(face.context.star, [286, 120])
@@ -322,7 +331,9 @@ async function runTransition(t,direct) {
 
   const {targets3}=await import('../src/level3.js')
   function tryThird(type) {
-    const p=targets3[type].launch
+    // Complete the box challenge using clicks alone in both projections.
+    const launchState=targets3[type].launch
+    const p=type==='box' ? {...launchState,vx:0,vy:0,vz:0} : launchState
     // Empty locations avoid grabbing a previous handle.
     launch(end,-2,0,0)
     face.onpointerdown(event(158,120-40*p.y))

@@ -47,9 +47,10 @@ test('the three selected examples retain their labels at half step',()=>{
     assert.ok(results[1].error<.3*results[0].error)
   }
 })
-test('the box-like counterexample loses its classification over time',()=>{
+test('the box-like counterexample retains its shape while separation grows',()=>{
   const [early,late]=measure([.5,.6,.88,.03,.02,-.01],field(),[16,80])
   assert.equal(early.type,'box')
-  assert.equal(late.type,'?')
+  assert.equal(late.type,'box')
+  assert.ok(early.growth<10)
   assert.ok(late.growth>10)
 })

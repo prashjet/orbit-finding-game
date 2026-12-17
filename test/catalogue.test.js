@@ -27,7 +27,7 @@ test('hints are immediately available and only a discovery reveals a name', asyn
   t.after(() => { delete globalThis.document })
   const { setupCatalogue, discover } = await import('../src/catalogue.js')
   setupCatalogue()
-  assert.equal(cards.length, 4)
+  assert.equal(cards.length, 3)
   const names = /circular|radial|rosette|escape/i
   for (const card of cards) {
     assert.match(card.innerHTML, /<strong>\?<\/strong>/)
@@ -36,16 +36,18 @@ test('hints are immediately available and only a discovery reveals a name', asyn
     assert.match(hint.textContent, /^Hint · .+/)
     assert.doesNotMatch(hint.textContent, names)
   }
+  discover('escape',{x:2,y:0,vx:3,vy:0})
+  assert.ok(cards.every(c=>!c.classList.has('found')))
   discover('radial', { x: 2, y: 0, vx: 0, vy: 0 })
   const revealed = cards.filter(card => card.classList.has('found'))
   assert.equal(revealed.length, 1)
   assert.equal(revealed[0].querySelector('strong').textContent, 'Radial orbit')
-  assert.equal(progress.textContent, '1 of 4 orbits discovered')
+  assert.equal(progress.textContent, '1 of 3 orbits discovered')
   assert.match(hint.textContent, /^Radial orbit discovered! .+/)
   assert.equal(revealed[0].querySelector('em').textContent,'Explain orbit')
   revealed[0].onclick()
   assert.match(hint.textContent, /^Radial orbit · .+/)
-  for(const type of ['rosette','escape','circular']) {
+  for(const type of ['rosette','circular']) {
     assert.ok(elements['#continue'].hidden)
     discover(type,{ x:2, y:0, vx:0, vy:.5 })
   }

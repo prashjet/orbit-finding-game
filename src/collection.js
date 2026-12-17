@@ -7,7 +7,7 @@ import { limits, circular } from './spatial-classification.js'
 
 const storageKey = 'orbit-lab.session'
 const models = {
-  1: { field:sphere, id:'plummer', parameters:{GM:1,b:1}, families:['circular','radial','rosette','escape'] },
+  1: { field:sphere, id:'plummer', parameters:{GM:1,b:1}, families:['circular','radial','rosette'] },
   2: { field:disc, id:'miyamoto-nagai', parameters:disc.parameters, families:['tube','box','loop'] },
   3: { field:triaxial, id:'triaxial', parameters:{GM:1,ay:.4,az:.8,b:.2}, families:['short','long','box'] }
 }
@@ -26,7 +26,7 @@ export function orbitRecord(level, type, launch) {
   let steps, stride
   if (level === 1) {
     const period = 2*Math.PI*(1+x*x+y*y)**.75
-    const duration = type === 'escape' ? 6 : Math.min(150,type === 'rosette' ? Math.max(45,3*period) : period)
+    const duration = Math.min(150,type === 'rosette' ? Math.max(45,3*period) : period)
     steps = Math.floor(duration/dt)
     stride = 1
   } else if (level === 2) {
@@ -65,6 +65,11 @@ function decode(raw) {
   const data = JSON.parse(raw)
   if (data.version!==1 || ![1,2,3].includes(data.level) || !data.styles || !data.launches ||
       !data.orbits || Object.keys(data.orbits).length>10) throw new Error('Unknown session')
+  // Keep old escape launches for compatibility, outside the nine favourites.
+  if (data.orbits['1/escape']) {
+    data.retiredEscape=data.orbits['1/escape']
+    delete data.orbits['1/escape']
+  }
   for (const [id,r] of Object.entries(data.orbits)) {
     const expected = orbitRecord(r.level,r.type,r.initial)
     if (id!==key(r.level,r.type) || JSON.stringify(expected)!==JSON.stringify(r)) throw new Error('Incompatible orbit')
