@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Lab · Stellar orbits</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas aria-label="Stellar orbit playground" aria-describedby="hint"></canvas>
+  <header>
+    <svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true">
+      <circle r="8" fill="#bba9ff"/>
+      <ellipse rx="21" ry="8" transform="rotate(-38)" fill="none" stroke="#ded6ff" stroke-width="1.7"/>
+      <circle cx="7" cy="-14" r="3" fill="#ffda86"/>
+    </svg>
+    <h1>Orbit Lab</h1>
+    <span>Plummer sphere</span>
+    <button disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6 M3 11a9 9 0 1 1 2 7"/></svg>Clear orbit</button>
+  </header>
+  <div id="hint" role="status">Drag anywhere to aim · Release to launch</div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
