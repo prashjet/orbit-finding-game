@@ -1,5 +1,14 @@
+import { collection } from './collection.js'
+import { player, representatives } from './showcase.js'
+
 // The native modal makes everything outside it inert, including the canvases.
 const stages = {
+  arrival: {
+    title: 'The Orbit Finding Game',
+    context: 'How does the shape of a galaxy influence the motion of its stars?',
+    mission: 'Change where a star starts, its direction and its speed. Discover three paths in each galaxy and see your own orbits come to life in Orbit Studio.',
+    action: 'Start exploring'
+  },
   sphere: {
     label: 'Level 1 · Spherical Galaxy',
     title: 'How do stars move around a galaxy?',
@@ -17,16 +26,16 @@ const stages = {
   third: {
     label: 'Level 3 · Triaxial Galaxy',
     title: 'What if the galaxy has three different axes?',
-    context: 'Until now, our flattened galaxy has looked circular from above. Some galaxies are elongated in one direction, with three different principal axes. What happens to stellar orbits when we break this symmetry?',
+    context: 'Until now, our flattened galaxy has looked circular from above. Some galaxies have a different length, width and height. What happens to stellar orbits when we break this symmetry?',
     mission: 'Discover three orbital patterns in a triaxial galaxy. Can stars now circulate around a different axis?',
     action: 'Explore the triaxial galaxy'
   },
   complete: {
-    label: 'All three galaxies explored',
-    title: 'You’ve explored the hidden structure of galaxies!',
-    context: 'You discovered how changing a star’s starting position and velocity changes its orbit, and how the shape of a galaxy changes the kinds of motion that are possible.',
+    label: 'Mission complete',
+    title: 'You’ve explored three galaxies!',
+    context: 'Changing a star’s launch changes its path. Changing the galaxy’s shape makes new kinds of paths possible.',
     mission: 'Together, billions of stars following different orbital paths help build the galaxies we see in the Universe.',
-    action: 'Keep experimenting'
+    action: 'Enter Orbit Studio'
   }
 }
 
@@ -37,23 +46,46 @@ export function missionOpen() {
 export function showMission(stage, { review = false, onContinue } = {}) {
   const panel = document.querySelector('#mission')
   if (panel.open) return
+  const overview=stage==='arrival' || stage==='complete'
   const info = stages[stage]
-  document.querySelector('#missionLabel').textContent = info.label
+  panel.className = overview ? 'overview '+stage : ''
+  const motion=document.querySelector('#showMotion')
+  const extra=document.querySelector('#keepExploring')
+  let animation
+  if (extra) {
+    extra.hidden=stage!=='complete'
+    extra.textContent='Keep experimenting'
+    extra.onclick=()=>close(false)
+  }
+  document.querySelector('#missionLabel').textContent = info.label ?? ''
   document.querySelector('#missionTitle').textContent = info.title
   document.querySelector('#missionContext').textContent = info.context
   document.querySelector('#missionGoal').textContent = info.mission
   const action = document.querySelector('#missionAction')
   action.textContent = review ? 'Return to exploring' : info.action
-  function close() {
+  function close(proceed=true) {
+    animation?.stop()
     panel.close()
+    if (!proceed) return
+    if (stage==='complete') document.querySelector('#spaceTitle .studioLink')?.click()
     return onContinue?.()
   }
-  action.onclick = close
+  action.onclick = () => close()
   panel.oncancel = event => {
     event.preventDefault()
-    close()
+    close(stage!=='complete')
   }
-  document.querySelector('#missionHeading').hidden = stage === 'complete'
-  document.querySelector('#shapes').hidden = stage !== 'complete'
+  document.querySelector('#missionHeading').hidden = overview
+  document.querySelector('#shapes').hidden = !overview
   panel.showModal()
+  if (overview && motion) {
+    animation=player(motion)
+    document.querySelectorAll('#shapes canvas').forEach((canvas,i)=>{
+      const level=i+1
+      const saved=collection.entries.filter(record=>record.level===level)
+      // Direct practice links can skip entire levels.
+      const records=stage==='complete' && saved.length===3 ? saved : representatives(level)
+      animation.add(canvas,records)
+    })
+  }
 }

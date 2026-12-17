@@ -1,6 +1,6 @@
 // One persistent, spherical Plummer cloud. Its projected particles are shared
 // by the original playground, the moving camera and both fixed editors.
-const particles = []
+export const particles = []
 for (let i = 0; i < 16000; i++) {
   const r = 1/Math.sqrt(Math.random()**(-2/3) - 1)
   const z = r*(2*Math.random() - 1)

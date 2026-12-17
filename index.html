@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Lab · Stellar orbits</title>
-  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=19">
 </head>
 <body>
   <main>
@@ -65,10 +65,19 @@
     </nav>
   </aside>
   <dialog id="studio" class="collectionPanel" aria-labelledby="studioTitle">
-    <button id="closeStudio" autofocus>Back to exploring</button>
-    <h2 id="studioTitle">Orbit Studio</h2>
-    <p>Your discoveries</p>
+    <div class="studioBar">
+      <h2 id="studioTitle">Orbit Studio</h2>
+      <button id="studioMotion" class="motion">Pause motion</button>
+      <button id="closeStudio" autofocus>Back to exploring</button>
+    </div>
+    <p id="galleryCount"></p>
     <div id="collection"></div>
+    <section id="focusOrbit" hidden>
+      <button id="allOrbits">← All discoveries</button>
+      <canvas aria-hidden="true"></canvas>
+      <h3></h3>
+      <p></p>
+    </section>
     <footer><span id="storageStatus"></span><button class="fresh">Start new session</button></footer>
   </dialog>
   <dialog id="resume" class="collectionPanel" aria-labelledby="resumeTitle">
@@ -78,33 +87,48 @@
     <button class="fresh">Start new session</button>
   </dialog>
   <dialog id="mission" aria-labelledby="missionTitle" aria-describedby="missionContext missionGoal">
+    <div class="arrivalBar">
+      <div class="brand"><svg width="37" height="37" viewBox="-22 -22 44 44" aria-hidden="true">
+        <circle r="8" fill="#bba9ff"/>
+        <ellipse rx="21" ry="8" transform="rotate(-38)" fill="none" stroke="#ded6ff" stroke-width="1.7"/>
+        <circle cx="7" cy="-14" r="3" fill="#ffda86"/>
+      </svg>Orbit Lab</div>
+      <button id="showMotion" class="motion">Pause motion</button>
+    </div>
     <div id="missionLabel"></div>
     <h2 id="missionTitle"></h2>
     <p id="missionContext"></p>
     <h3 id="missionHeading">Your mission</h3>
     <div id="shapes" hidden>
-      <span>Spherical</span><span>Flattened</span><span>Triaxial</span>
+      <figure><canvas aria-hidden="true"></canvas><figcaption><small>Level 1</small>Spherical<span>Round from every angle</span></figcaption></figure>
+      <figure><canvas aria-hidden="true"></canvas><figcaption><small>Level 2</small>Flattened<span>A disc with a circular face</span></figcaption></figure>
+      <figure><canvas aria-hidden="true"></canvas><figcaption><small>Level 3</small>Triaxial<span>Three axes of different lengths</span></figcaption></figure>
     </div>
     <p id="missionGoal"></p>
-    <button id="missionAction" autofocus></button>
+    <div class="actions">
+      <button id="missionAction" autofocus></button>
+      <button id="keepExploring" hidden>Keep experimenting</button>
+    </div>
   </dialog>
   <!-- All views must share the renderer that exports the preview helpers. -->
   <script type="importmap">
     {
       "imports": {
-        "./src/catalogue.js": "./src/catalogue.js?v=18",
-        "./src/galaxy.js": "./src/galaxy.js?v=18",
-        "./src/missions.js": "./src/missions.js?v=18",
-        "./src/level3.js": "./src/level3.js?v=18",
-        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=18",
-        "./src/level2.js": "./src/level2.js?v=18",
-        "./src/projection.js": "./src/projection.js?v=18",
-        "./src/spatial-view.js": "./src/spatial-view.js?v=18",
-        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=18",
-        "./src/previews.js": "./src/previews.js?v=18"
+        "./src/showcase.js": "./src/showcase.js?v=19",
+        "./src/studio.js": "./src/studio.js?v=19",
+        "./src/catalogue.js": "./src/catalogue.js?v=19",
+        "./src/galaxy.js": "./src/galaxy.js?v=19",
+        "./src/missions.js": "./src/missions.js?v=19",
+        "./src/level3.js": "./src/level3.js?v=19",
+        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=19",
+        "./src/level2.js": "./src/level2.js?v=19",
+        "./src/projection.js": "./src/projection.js?v=19",
+        "./src/spatial-view.js": "./src/spatial-view.js?v=19",
+        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=19",
+        "./src/previews.js": "./src/previews.js?v=19"
       }
     }
   </script>
-  <script type="module" src="./main.js?v=18"></script>
+  <script type="module" src="./main.js?v=19"></script>
 </body>
 </html>

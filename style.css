@@ -349,14 +349,6 @@ button.brief:hover { background: transparent; color: white; text-decoration: und
 #thirdCards strong { font-size: 14px; }
 #revisit { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; grid-column: 1/-1; }
 #revisit button { font-size: 12px; padding: 7px 9px; margin: 0; }
-#shapes { display: flex; justify-content: space-around; margin: 16px 0; }
-#shapes span { text-align: center; font-size: 12px; color: #d7cdff; }
-#shapes span::before {
-  content: ''; display: block; width: 76px; height: 76px; margin: auto;
-  background: radial-gradient(closest-side, #fff4d5, #c0a3ff 18%, #825dfe80 55%, transparent);
-}
-#shapes span:nth-child(2)::before { transform: scale(1.25,.36); }
-#shapes span:nth-child(3)::before { transform: rotate(-32deg) scale(1.35,.67); }
 @media (max-width: 720px) and (orientation: portrait) {
   #spaceCards, #thirdCards { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; }
   #thirdCards canvas { width: min(14vw,54px); }
@@ -437,11 +429,6 @@ button.studioLink {
 .collectionPanel .fresh { background: transparent; font-size:13px; }
 #resume button { margin: 12px 0 0; }
 #resumeGame { color:#18132e; background:#ffda80; }
-#collection { clear:both; display:grid; grid-template-columns:1fr; gap:10px; }
-#collection:has(h3) { grid-template-columns: repeat(3,1fr); }
-#collection h3 { grid-column:1/-1; margin:10px 0 0; color:#d5c7ff; font-size:15px; }
-#collection figure { background:#0a092080; border-radius:14px; text-align:center; font-size:13px; margin:0; padding:8px; }
-#collection canvas { width:100%; }
 .curation { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:2px; min-width:0; }
 :is(#cards,#spaceCards,#thirdCards) .curation .replace {
   display:block; text-align:center; color:#231a38; background:#ffda80;
@@ -453,7 +440,6 @@ button.studioLink {
   header svg, #spaceTitle b { display:none; }
   button.studioLink { font-size:12px; padding:7px; }
   #spaceTitle .studioLink { display:block; margin:4px 0 0; }
-  #collection:has(h3) { grid-template-columns:repeat(2,1fr); }
   #closeStudio { padding:8px; font-size:12px; }
   :is(#cards,#spaceCards,#thirdCards) .curation .replace { font-size:10px; }
   :is(#cards,#spaceCards,#thirdCards) .curation small {display:none;}
@@ -476,4 +462,131 @@ main:has(#coach:not([hidden])) #clear { display:none; }
 @media (prefers-reduced-motion:no-preference) {
   #coach { animation:coach 1.6s ease-in-out infinite; }
   @keyframes coach { 50% { transform:translate(-50%,-50%) scale(1.24); opacity:.52; } }
+}
+
+/* The opening and closing scenes share three live model comparisons. */
+.arrivalBar { display:none; }
+#mission.overview {
+  box-sizing:border-box; width:100%; height:100dvh; max-width:none; max-height:none;
+  margin:0; border:0; border-radius:0; padding:0 clamp(18px,5vw,84px) 28px;
+  color:#faf9ff; text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#1d1940 0%,#0d0e25 48%,#060715 91%);
+}
+#mission.overview[open] {
+  display:flex; flex-direction:column; align-items:center;
+}
+#mission.overview::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background-image:radial-gradient(1px 1px at 40px 30px,#b0bcf794,transparent),
+    radial-gradient(1.6px 1.6px at 67px 62px,#dbdfff85,transparent),
+    radial-gradient(1px 1px at 22px 76px,#e6deff94,transparent);
+  background-size:97px 149px, 193px 137px, 153px 113px;
+}
+.overview .arrivalBar {
+  display:flex; width:100%; align-items:center; justify-content:space-between;
+  padding:clamp(12px,3vh,36px) 0 12px;
+}
+.brand { display:flex; align-items:center; gap:9px; font-size:21px; font-weight:750; letter-spacing:-.8px; }
+#mission .motion, button.motion {
+  background:transparent; color:#d5d2ec; margin:0; font-size:13px;
+  padding:8px 14px; border-color:#bba9ff47;
+}
+#mission .motion:hover, button.motion:hover { background:#ffffff12; }
+.overview #missionLabel { margin-top:auto; }
+.overview #missionTitle {
+  margin:10px 0; font-size:clamp(38px, min(5.5vw,8vh),82px);
+  letter-spacing:-.055em; line-height:1.04; font-weight:750;
+  background:linear-gradient(112deg,#fff 22%,#e0d9ff 72%,#bcaafa);
+  background-clip:text; color:transparent;
+}
+#mission.overview #missionContext {
+  font-size:clamp(16px,1.55vw,24px); color:#c8c3e2; max-width:860px; text-wrap:balance;
+}
+#shapes {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(1250px,100%);
+  margin:clamp(16px,3.8vh,44px) 0;
+}
+#shapes figure { min-width:0; margin:0; position:relative; }
+#shapes figure + figure::before {
+  content:''; position:absolute; width:1px; inset:8% auto 0 0;
+  background:linear-gradient(transparent,#b6aff332 60%,transparent);
+}
+#shapes canvas {
+  display:block; width:100%; height:clamp(150px,min(33vh,29vw),420px);
+  mask-image:radial-gradient(ellipse closest-side,#000 90%,transparent 100%);
+}
+#shapes figcaption { display:grid; justify-items:center; font-size:clamp(20px,2vw,30px); letter-spacing:-.035em; font-weight:650; }
+#shapes small { color:#bba9ff; font-size:11px; text-transform:uppercase; letter-spacing:.18em; margin:10px 0 4px; }
+#shapes span { font-size:clamp(13px,1.1vw,17px); letter-spacing:0; margin-top:5px; font-weight:400; color:#b9b8d3; }
+#mission.overview #missionGoal {
+  font-size:clamp(15px,1.2vw,18px); max-width:640px; line-height:1.55; text-wrap:balance;
+}
+#mission.overview .actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:auto; }
+#mission.overview .actions button { margin:20px 0 0; padding:14px 28px; font-size:16px; }
+#mission.overview #missionAction { box-shadow:0 6px 34px #ffcb6024; }
+#mission.overview #missionAction::after { content:'→'; font-size:20px; line-height:1; }
+#mission button:focus:not(:focus-visible) { outline:none; }
+@media (max-width:670px) {
+  #mission.overview { padding:0 18px 20px; }
+  .overview #missionTitle { font-size:clamp(32px,8.6vw,46px); }
+  #shapes { grid-template-columns:1fr; gap:4px; margin:13px 0; max-width:380px; }
+  #shapes figure { display:grid; align-items:center; grid-template-columns:42% 1fr; gap:13px; }
+  #shapes canvas { height:clamp(90px,15vh,156px); }
+  #shapes figcaption { text-align:left; justify-items:start; }
+  #shapes small { margin:0 0 3px; font-size:10px; }
+  #shapes span { font-size:12px; }
+  #shapes figure + figure::before { display:none; }
+  #mission.overview #missionGoal { font-size:14px; }
+  #mission.overview .actions button { font-size:14px; margin-top:12px; padding:12px 18px; }
+}
+@media (max-height:680px) and (min-width:671px) {
+  .overview .arrivalBar { padding:10px 0 0; }
+  #shapes { margin:10px 0 16px; }
+  #shapes canvas { height:clamp(104px,28vh,175px); }
+  #mission.overview .actions button { margin-top:12px; padding:11px 22px; }
+}
+
+/* Personal gallery */
+#studio { width:min(890px,94vw); max-height:91dvh; padding:0 clamp(15px,3vw,30px) 24px; }
+.studioBar {
+  display:flex; align-items:center; gap:12px; padding:18px 0; position:sticky; top:0;
+  z-index:1; background:linear-gradient(180deg,#201d3c 75%,transparent);
+}
+.studioBar h2 { margin-right:auto; }
+.studioBar button { margin:0; padding:9px 14px; font-size:13px; }
+#galleryCount { margin:0; font-size:15px; }
+#collection { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+#collection h3 { grid-column:1/-1; margin:16px 0 0; color:#d5c7ff; font-size:16px; }
+#collection button {
+  display:flex; flex-direction:column; margin:0; gap:4px; border-radius:18px;
+  background:#080922ab; border-color:#b7a3ff33; padding:6px 6px 15px; color:#eeeaff;
+}
+#collection button:hover { border-color:#ffda80; background:#141434; }
+#collection canvas { width:100%; height:clamp(135px,21vh,215px); display:block; }
+#focusOrbit { text-align:center; }
+#focusOrbit canvas { display:block; width:100%; height:min(50vh,650px); }
+#focusOrbit h3 { margin:12px auto; }
+#focusOrbit p { max-width:540px; margin:0 auto; line-height:1.55; }
+#allOrbits { margin:0; border:0; padding:6px; background:transparent; color:#d5c7ff; }
+@media (max-width:620px) {
+  .studioBar { flex-wrap:wrap; gap:6px; padding:12px 0; }
+  .studioBar h2 { flex-basis:100%; font-size:22px; }
+  .studioBar button { font-size:12px; padding:9px; }
+  #closeStudio { margin-left:auto; }
+  #collection { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  #collection button { font-size:12px; padding:4px 3px 12px; }
+  #collection canvas { height:clamp(96px,33vw,165px); }
+  #focusOrbit canvas { height:min(42vh,95vw); }
+}
+
+#mission.complete #shapes { margin-block:clamp(10px,2vh,22px); }
+#mission.complete #missionTitle { font-size:clamp(30px,min(5.1vw,6.7vh),72px); }
+#mission.complete #missionContext { max-width:820px; }
+#mission.overview .actions button:focus-visible { outline:2px solid #c7baff; outline-offset:4px; }
+#collection button:only-of-type { grid-column:1/-1; }
+#collection button:only-of-type canvas { height:min(42vh,60vw); }
+@media (max-width:670px) {
+  #mission.complete #shapes canvas { height:clamp(76px,13vh,124px); }
+  #mission.complete .actions { gap:5px; }
+  #mission.complete .actions button { padding:10px 12px; }
 }

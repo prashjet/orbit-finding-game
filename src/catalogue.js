@@ -4,7 +4,7 @@ import { paintThumbnail } from './thumbnail.js'
 import { step } from './physics.js'
 import * as plummer from './plummer.js'
 
-const examples = {
+export const examples = {
   circular: {
     star: { x: 1, y: 0, vx: 0, vy: 2**(-0.75) },
     duration: 10.57,

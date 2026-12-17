@@ -294,7 +294,7 @@ async function enterSpace(direct,entry) {
 }
 
 const level = new URLSearchParams(location.search).get('level')
-const practice = ['1-end','2-end','2','3'].includes(level)
+const practice = ['1','1-end','2-end','2','3'].includes(level)
 startCollection(practice)
 await setupStudio(practice)
 view.resize()
@@ -318,7 +318,7 @@ else if (level === '3') showMission('third', {onContinue:()=>enterSpace(true,lev
 else if (level === '2') showMission('disc', {onContinue:()=>enterSpace(true)})
 else if (collection.level===2 && !collection.launch(2)) await enterSpace(true)
 else if (collection.level>1) await enterSpace(true,'resume')
-else if (!collection.returning || collection.warning) showMission('sphere',{onContinue:()=>teach('velocity')})
+else if (!collection.returning || collection.warning) showMission('arrival',{onContinue:()=>teach('velocity')})
 
 document.querySelector('#sphereBrief').onclick = () => {
   if (!drag) showMission('sphere', { review: true })

@@ -56,10 +56,9 @@ export function startLevel2(frozen, onSphere, entry) {
   resize()
   window.addEventListener('resize', resize)
 
-  // A cleared playground shows Level 1's example arrow. Use that same
-  // planar launch if there is no student orbit, including direct entry.
+  // Direct Level 2 entry uses the same circle and centred edge-on dot as the tour.
   const example = { x: -2.05, y: .65, vx: .55/arrowScale, vy: -1.35/arrowScale }
-  const initial = planar(frozen?.initial ?? (collection.level===2 ? reference : example))
+  const initial = planar(frozen?.initial ?? (entry==='3' ? example : reference))
   const star = planar(frozen?.star ?? initial)
   let state = {
     initial, star, path: [...(frozen?.path ?? []), star], previous: frozen?.previous ?? [],

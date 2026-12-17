@@ -2,16 +2,20 @@
 
 A browser playground for comparing stellar motion in spherical, flattened and triaxial galaxies.
 
-Each stage starts with a short scientific question and a mission. Select the
+The landing page shows three stars moving simultaneously in each galaxy.
+The nine representative launches use the game integrator. Each galaxy
+has one common camera and scale. **Start exploring** opens the two-step
+tutorial directly. Select the
 mission heading to review it at any time during play. The briefing pauses
 the simulation and discovery clock and blocks editing until dismissed.
 Individual discoveries leave play uninterrupted.
 
 ## Orbit Studio and shared computers
 
-Use the base URL for a student session. **Orbit Studio** opens a static
+Use the base URL for a student session. **Orbit Studio** opens an animated
 collection of the student's own paths from any level. Closing it resumes
-play. The first successful launch for each family is saved automatically.
+play. Select a thumbnail for a large preview and its explanation. Use
+**All discoveries** or Escape to return. The first successful launch for each family is saved automatically.
 Try a different launch of that family and choose **Replace with current orbit**
 on its card to keep the new example. A new launch cancels the offer.
 The two box families are separate. Replacing a favourite preserves its
@@ -25,7 +29,7 @@ guided introduction may repeat the guide. On a shared computer, choose
 only Orbit Lab's session. Use one tab per computer. A conflicting save
 or unavailable storage leaves changes in memory with a warning in Studio.
 
-The direct practice links with `?level=1-end`, `2`, `2-end` or `3` are
+The direct practice links with `?level=1`, `1-end`, `2`, `2-end` or `3` are
 isolated from the student session. Seeded examples never enter Studio.
 
 The version 1 `orbit-lab.session` localStorage record stores model IDs,
@@ -34,11 +38,20 @@ stride. Paths are reconstructed locally and cached in memory. Styles are
 keyed separately by level and family. Incompatible saves are left untouched
 until a confirmed reset.
 
-This milestone stops at collection management. The next visual pass will
-show several simultaneous, softly coloured launches per galaxy on the
-landing page. The planned take-home GIF will combine a student's choice
-of one or more saved trajectories from one galaxy with a shared camera
-and scale. Animated gallery, editing, QR sharing and export are pending.
+After the third Level 3 discovery, the conclusion compares the three
+galaxies using the student's saved launches. Practice links use examples
+for skipped levels only in the summary. Choose **Enter Orbit Studio** or
+**Keep experimenting**. The optional resonance challenge remains archived.
+
+The landing page, conclusion and gallery share a player. It draws visible
+canvases at up to 30 fps, pauses in hidden tabs and honours reduced motion.
+Use **Pause motion** or **Play motion** to override it. Paths are cached.
+The moving star fades at the ends of the sampled interval and replays
+without a spurious segment joining the endpoints.
+
+Artwork editing, QR sharing and export are pending. The planned take-home
+GIF will combine one or more student-selected trajectories from a single
+galaxy with a shared camera and scale.
 
 ## Level 1 · Spherical Galaxy
 
@@ -414,6 +427,7 @@ orientation only. It is not a calculated density map.
 - `index.html` and `style.css` provide the full-screen canvas and controls.
 - `main.js` handles pointer input, launch state and the animation clock.
 - `src/collection.js` manages saved launches, reconstruction and persistence.
+- `src/showcase.js` animates the landing page, gallery and conclusion.
 - `src/studio.js` and `src/favourite.js` show the collection and replacement controls.
 - `src/catalogue.js` generates miniature orbits, hints and discovery feedback.
 - `src/classification.js` computes circularity and classifies launches.

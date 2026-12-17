@@ -44,7 +44,8 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   await import('../main.js')
   const action=nodes['#missionAction']
   assert.ok(panel.open)
-  assert.equal(nodes['#missionLabel'].textContent,'Level 1 · Spherical Galaxy')
+  assert.equal(nodes['#missionTitle'].textContent,'The Orbit Finding Game')
+  assert.ok(!nodes['#shapes'].hidden)
   assert.equal(action.textContent,'Start exploring')
   action.onclick()
   assert.ok(!panel.open)
