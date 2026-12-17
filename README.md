@@ -1,16 +1,195 @@
 # Orbit Lab
 
-A browser playground for exploring how a star moves through a spherical galaxy.
+A browser playground for comparing stellar motion in spherical, flattened and triaxial galaxies.
+
+Each stage starts with a short scientific question and a mission. Select the
+mission heading to review it at any time during play. The briefing pauses
+the simulation and discovery clock and blocks editing until dismissed.
+Individual discoveries leave play uninterrupted.
+
+## Level 1 · Spherical Galaxy
+
 Press anywhere to place the star, drag in the direction you want it to move,
 then release. A longer arrow gives a higher speed. Try copying the dotted
 example, then shorten the arrow. A click without dragging drops the star
-from rest. Clear the trail with **Clear orbit** or start a fresh drag.
+from rest.
+
+Drag the gold ring to move the launch point while keeping velocity fixed.
+Drag the cyan arrowhead to change speed and direction at the same starting
+point. For a launch from rest, grab the centre for velocity or the outer
+ring for position. Release to restart. Try changing just the arrow length
+and comparing the gold trail with the previous attempt in muted blue.
+Dragging elsewhere starts a new star. **Clear orbit** removes both trails.
+
+### Discover all four orbits
+
+Try to match the four catalogue paths in any order. Select any card for a
+hint from the start. Discovering a path reveals its scientific name and
+physics explanation. Select the card again to review the explanation. Let each launch run for
+2.8 seconds of animation before editing it. Leaving the view early still
+counts for escape. Each gold thumbnail replays the first successful
+initial conditions with the same integrator, scaled to fit. Its time span
+can differ from the visible trail. Clearing keeps discoveries until reload.
+
+Append `?dev` to the URL to show the launch energy, absolute circularity
+and classification. The readout updates on release.
+
+## Level 2 · Flattened Galaxy
+
+After all four discoveries, choose **Level 2 · Flattened Galaxy →**. The next briefing
+opens over the current orbit. Choose **Explore the Flattened Galaxy** to begin the transition.
+
+Use `?level=1-end` to replay from a completed catalogue with a live rosette.
+
+1. The camera tilts while the galaxy is spherical and both fixed projections
+   appear. All three outlines stay round for a pause. With the camera still, blue arrows show compression along z
+   against a dashed outline of the sphere. A new circular reference orbit replaces the last student launch and stays frozen during compression.
+   Integration then restarts in the static Miyamoto–Nagai field from the
+   reference launch with z = vz = 0. The gold path retraces the old blue
+   one because the default fields agree in the plane.
+2. Drag the main view to inspect the orbit. The two lower views remain
+   fixed and read-only. **Reset view** restores the original oblique angle.
+   After turning the camera about 17 degrees, release to reveal **Continue**.
+3. Choose **Continue** to activate the two editors. Pull the cyan tip up
+   or down in the highlighted edge-on panel to give the star vertical
+   velocity. If the arrow has zero length, grab the dot inside the gold ring.
+
+Positive axes are labelled x (red), y (green) and z (blue). The rotating
+triad and the fixed panel indicators use the same projections as the star.
+Reduced-motion mode skips automatic camera and layout animations while
+keeping the interactive stages. The direct link starts at camera exploration with
+the planar demonstration launch, also used after clearing Level 1.
+
+- Drag the large view to rotate the camera without affecting the orbit.
+- Move the ring or arrowhead in the face-on panel to change (x,y) or
+  (vx,vy). The edge-on panel edits (x,z) or (vx,vz).
+- Drag empty space for a new launch in that projection. Both panels share
+  x and vx. The remaining perpendicular pair is preserved even on a fresh drag.
+- Release to restart. Gold shows the new orbit and muted blue the preceding
+  attempt. Reload the base URL to return to Level 1.
+
+### Discoveries in the flattened galaxy
+
+The first launch with nonzero vertical velocity opens three more cards. That
+launch counts, and any family can be discovered first. Select a card for
+progressive hints. A discovery keeps the first successful path for this
+session and reveals the name and explanation. Select **Explain orbit** on a discovered card to revisit its explanation. Equatorial orbits give guidance on vertical motion without advancing progress. All three Level 2 cards share a
+26-second camera sweep. Compare the paths against the faint galactic
+midplane. The camera turns roughly 50 degrees either side of the x–z
+view and tilts gently so the vertical paths remain readable. Each path
+is fitted once using its largest 3D radius. The galaxy shows orientation
+qualitatively, so card sizes cannot be used to compare physical radii.
+
+The playground clock redraws visible cards at up to 30 frames per second
+using cached samples. Reduced motion selects a fixed inclined view.
+Level 1 cards stay static.
+
+Use [Level 2 with diagnostics](http://127.0.0.1:8000/?level=2&dev) to show
+the classification and metrics on release. The guided camera stage itself
+earns no discoveries. To reproduce the numerical survey checks and time
+500 launches, run `node exploration/recognition.mjs` from the repository root.
+
+### Archived resonance bonus
+
+The resonance classifier is unchanged and runs only in developer mode.
+See the [calibration notes](exploration/bonus.md) and [archived interface](exploration/bonus-interface.md).
+
+## Level 3 · Triaxial Galaxy
+
+After the three Level 2 discoveries, choose **Level 3 · Triaxial Galaxy**.
+Return using the Level 2 and Level 1 buttons below
+the Level 3 cards. The current page retains discoveries, first successful
+paths and the separate launches for each level. Reloading starts a new session.
+For playtesting, open [Level 3 directly](http://127.0.0.1:8000/?level=3)
+or [show the diagnostics](http://127.0.0.1:8000/?level=3&dev).
+
+To replay the full transition, [start at the end of Level 2](http://127.0.0.1:8000/?level=2-end).
+This playtest link seeds the three core discoveries and runs a tube orbit. Choose **Level 3 · Triaxial Galaxy** to
+begin. Reload that link to repeat the comparison.
+
+The comparison starts a new equatorial circle at x = 0.9 and vy = 0.576744655
+with all other components zero. The circle is drawn on the inclined disc first. The camera then moves
+face-on before the galaxy changes shape. The original star and its circular
+path freeze while two arrows show the squeeze along y. Fixed axes and a
+dashed circle mark the original shape. After a one-second pause the star
+relaunches with identical initial conditions in the final **static** field.
+The original circle remains in muted blue. The camera stays face-on
+during the squeeze while the end-on panel appears. Matching frames link the main
+view to the fixed projections in turn, blue for face-on (z), green for
+edge-on (y) and red for end-on (x). The orbit stays fixed throughout the
+camera tour. The full sequence takes about 23 seconds. The final gold path continues
+in the fixed triaxial model. Reduced motion shows the comparison in stages.
+The glow and particle cloud share qualitative semiaxes 1, 0.74 and 0.2
+at the end. They illustrate the axes of the field rather than measured
+stellar density. The projected covariance of the ellipsoid determines
+the orientation and foreshortening of the glow.
+
+All three lower panels share a single state. Dragging in x–y keeps z and vz
+fixed, x–z keeps y and vy fixed, and the new y–z panel keeps x and vx fixed.
+Look for a central opening in x–y for the short-axis tube or in y–z for
+the long-axis tube. The spatial box oscillates along all three axes. The
+discovery message describes the observed pattern only. The three previews
+pause face-on and end-on for three seconds each, with six-second turns.
+A tube hint highlights the corresponding axis on its card and in the main
+view. A ring and dot indicate an axis pointing toward you. Select the same
+card again to hide the guide. Reduced motion keeps a static camera that
+aligns with the requested axis.
+
+The shorter editor dimension normally spans six units. Below 120 CSS pixels
+the view tightens down to five units to keep at least 20 px/unit where
+possible. At 240 pixels a one-pixel change moves a coordinate by 0.025
+or changes a velocity by 0.0104. At 100 pixels those become 0.05 and
+0.0208. A 3 px error at 20 px/unit corresponds to the widest 6 px test
+at 40 px/unit in the [perturbation study](exploration/triaxial/README.md).
+The selected examples retained their 200T labels in 94, 96 and 85 of 96
+trials respectively. Pixel rounding passed for all three examples in
+editor sizes from 100 × 190 to 345 × 266. Finger placement and handle
+overlap on short arrows still need testing, especially below 100 pixels.
+
+### Recognition and timing
+
+The [numerical report](exploration/triaxial/README.md) gives the force,
+initial conditions, diagnostic definitions and reference protocol.
+The game and offline scripts share `src/triaxial.js` and
+`src/triaxial-classification.js`. The field uses GM = 1, b = 0.2,
+a_y = 0.4 and a_z = 0.8. The a_y = 0 limit uses Level 2 directly.
+T = 2π(1 + (−2E)^−1.5) is a characteristic clock in game units.
+The game uses the original survey cuts in `limits`, including minimum
+thickness 0.13, tube sign persistence 0.98, winding coherence 0.95 and
+at least two net turns. Only x and z tubes qualify. Boxes require four
+crossings per coordinate, low persistence and coherence and log separation
+growth below 10. This finite-time test can include resonant or irregular
+box-like paths. Unbound launches, zero velocity and windows over 5,200
+time units are left unclassified. The field never rotates.
+
+The table shows confirmed awards / early awards on the same 960 starts.
+The 200T reference contains 93 short tubes, 318 long tubes and 174 boxes.
+Other early awards became ambiguous at 200T. None switched named family.
+
+| Window | Short | Long | Box | Median / p95 per launch (Node) |
+|---|---:|---:|---:|---:|
+| 16T | 90/102 | 317/354 | 173/331 | 1.24 / 4.90 ms |
+| 32T | 90/97 | 318/346 | 174/283 | 2.20 / 4.43 ms |
+| 64T | 91/95 | 318/336 | 174/235 | 4.46 / 9.00 ms |
+
+**64T** reduces early box awards that fail the longer check and misses only
+two reference short tubes. The iterator yields every 4,000 steps. All 960
+labels agreed with the 64T batch run. The median / p95 iterator calls took
+0.18 / 0.22 ms, with a 48 ms outlier. The shared animation loop checks a
+soft 1.5 ms budget between calls. Launch edits discard unfinished work
+and pending awards. The live path runs for about 3T, clamped to 4–9 real
+seconds, before a discovery. These timings exclude browser rendering.
+Reproduce [the timings](exploration/triaxial/durations.txt) by running
+`node durations.mjs` from `exploration/triaxial` after regenerating the
+survey and validation data as described in the report.
 
 ## Run locally
 
 From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1`
 and open [the playground](http://127.0.0.1:8000/). Use HTTP so the browser
 can load ES modules. No installation or build is needed.
+Open [Level 2 directly](http://127.0.0.1:8000/?level=2) for development.
+The same `?level=2` query works under a GitHub Pages project path.
 
 Run `node --test` with Node.js 22 or newer. GitHub Actions runs the same
 suite on every push and pull request. The tests check the force, circular
@@ -35,7 +214,7 @@ an empty `.nojekyll` file for direct static hosting at
 
 ## Model
 
-The star is a test particle moving in a plane through the centre of a
+In Level 1, the star is a test particle moving in a plane through the centre of a
 fixed Plummer sphere. Set GM = b = 1. For position **r** = (x, y) and
 velocity **v** = (vx, vy), the equations in dimensionless units are
 
@@ -61,28 +240,153 @@ r ← r + h v
 v ← v + (h/2) a(r)
 ```
 
-The animation accumulates three simulation time units per real second,
+The animation accumulates 6 simulation time units per real second,
 takes whole steps and carries fractional time forward. Frame gaps above
 100 ms are capped to avoid long catch-up loops after tab suspension.
 
+### Three-dimensional fields
+
+The same leapfrog evolves all three coordinates with h = 0.01. In 3D,
+add z² to the Plummer radius squared and vz²/2 to the specific energy.
+The full vector **L** = **r** × **v** is conserved in a spherical field.
+
+For the axisymmetric Miyamoto–Nagai potential, edit `parameters` in
+`src/miyamoto-nagai.js`. The defaults are GM = 1, a = 0.8 and b = 0.2.
+Since a + b = 1, the equatorial force matches the Level 1 Plummer force.
+The shorter vertical scale gives a stronger restoring force away from the
+plane. Energy and Lz are conserved, while Lx and Ly can vary.
+
+```text
+B = √(z² + b²)
+D = √(x² + y² + (a + B)²)
+Φ = −GM / D
+a_vec = −GM / D³ (x, y, z(a + B)/B)
+```
+
+## Level 1 orbit recognition
+
+The launch state alone determines the result. For a circular orbit at
+radius r, let q = 1/√(1+r²). Substituting the circular speed into E and
+Lz gives
+
+```text
+-2E = q + q³
+Lcirc(E) = (1 − q²) / √q
+c = |Lz| / Lcirc(E)
+```
+
+The cubic increases strictly on [0,1], so bisection gives a unique q for
+each bound energy. Near the core use u = 1 − q and solve
+u(4 − 3u + u²) = 2(E + 1), computing the right side directly from position
+and speed to avoid cancellation. This also handles tiny orbits whose
+energy rounds to −1. Clamp roundoff above unit circularity to one.
+
+- E ≥ 0 gives escape, including the zero-energy limit.
+- At rest at the centre, Lcirc is zero. No discovery is awarded.
+- For other bound states, c < 0.05 gives radial, c > 0.95 gives circular,
+  and both endpoints belong to rosette along with the interval between them.
+
+Edit `thresholds` in `src/classification.js` to tune these provisional
+bands. They describe launch conditions. A weakly bound star may travel
+far beyond the canvas before its path resembles the example.
+
+## Provisional Level 2 recognition
+
+Tune the cuts and sampling in `limits` in [spatial-classification.js](src/spatial-classification.js).
+The classifier integrates a copy once on release. It takes up to six
+equatorial circular periods at the launch energy, capped at 120 time units
+(12,000 steps of 0.01). Every fourth position is retained. The cap limits
+work on weakly bound launches. The sampled path also supplies the saved
+thumbnail. The live animation runs independently. Discoveries wait for
+1.5 reference periods, or three for a box to fill in, bounded to 3–8 seconds
+of playback. Editing pauses that clock. A new launch replaces a pending one.
+
+- **Energy and circulation.** Require negative E above the potential minimum.
+  A zero-speed release is treated as a drop, ineligible even if gravity later
+  accelerates it. In the midplane the force is Plummer with core length
+  b′ = a+b. Solve q+q³ = −2E b′/GM by bisection. The angular momentum scale
+  is Lcirc = √(GM b′/q)(1−q²). Use the absolute ratio |Lz|/Lcirc for both
+  senses of rotation. The period is 2π√((b′/q)³/GM).
+- **Equatorial and tube.** Require a ratio of at least 0.16 and
+  two net turns in x–y to avoid counting brief deflections as circulation.
+  Height is RMS(z)/RMS(r) where r is the 3D radius. At most 0.075 gives
+  equatorial and at least 0.14 gives a tube. The gap leaves weak vertical
+  excursions open for playtesting.
+- **Vertical plane.** Require a ratio of at most 0.08. Take the principal
+  direction of the uncentred horizontal second moment, so the fitted plane
+  contains the symmetry axis. Let u be signed distance along that horizontal
+  direction. Thickness is RMS(distance to plane)/RMS(horizontal radius).
+  Accept up to 0.20 to allow slow precession. Require height ≥ 0.14 and
+  RMS(horizontal radius)/RMS(r) ≥ 0.15 to exclude nearly axial paths.
+- **Meridional winding.** Sum signed angle increments between consecutive
+  (u,z) positions using atan2(cross,dot). Turns measure the absolute net
+  rotation in revolutions and travel sums the absolute increments in
+  revolutions. Winding is turns/travel. A loop needs two net turns and
+  winding ≥ 0.85, so a little reversal is allowed. A box needs travel ≥ 2
+  and winding ≤ 0.32. It must approach within 15% of its maximum projected
+  radius and visit ≥ 38% of a 24×24 grid over its symmetric u and z extents.
+  This favours broad centre-reaching paths over thin retraced curves.
+  Unmet criteria leave a launch unclassified. No frequency lock is assumed.
+
+**Calibration.** All six surveyed box examples and three 1:1 loops were
+recognised. The sampled thin resonant parents and irregular example remained
+unclassified. At the card launches, y = 0 and vy is purely azimuthal. For
+each |vy| the check used both signs and independently varied vx and vz by
+−0.01, 0 or +0.01 (18 trials). At |vy| = 0.015 both targets retained 18/18.
+At 0.02 the loop retained 12/18 and at 0.025 none, while the box retained
+18/18 through 0.04. A small nonzero Lz can turn the apparent plane over
+time. These are finite-window descriptions of shape, sensitive to the
+launch, sampling and observation duration. They do not prove stability.
+The [meridional survey](exploration/README.md) provides the reference launches.
+
 ## Canvas and controls
 
-For CSS dimensions W × H, set s = min(W,H)/8 pixels per unit. The canvas
+In Level 1, for CSS dimensions W × H, set s = min(W,H)/8 pixels per unit. The canvas
 point (X,Y) = (W/2 + sx, H/2 − sy) puts the origin at the centre with y
 upward. Invert this mapping for pointer positions. A drag by (ΔX, ΔY)
 pixels sets (vx, vy) = (ΔX, −ΔY)/(2.4s). The factor 2.4 gives room to
 aim near circular speed. Backing buffers scale by up to 2× for sharpness.
 
 The glow is illustrative. The central speckles sample the projected
-Plummer mass fraction r²/(1+r²). The trail uses a separate bitmap for
-bounded memory. Resizing rescales it and can crop past segments.
+Plummer mass fraction r²/(1+r²). Each trail uses a separate bitmap. A bounded sample of world
+coordinates is retained for rotation, thinning older long paths as needed. Resizing rescales it and can crop past segments.
+
+In Level 2 the camera rotates by yaw ψ about z, then tilts by θ.
+The orthographic screen coordinates before scaling and flipping screen y are
+
+```text
+X = x cos ψ − y sin ψ
+Y = (x sin ψ + y cos ψ) cos θ + z sin θ
+```
+
+The editors use ψ = 0 and θ = 0 or π/2. Their scale is the shorter panel
+dimension divided by six. One integration supplies all three projections.
+Each trajectory keeps the latest 3,600 world positions sampled every fourth
+step (about 24 seconds of playback). Camera rotation reprojects those points.
+The glow approximates an oblate cloud of aspect ratio b/(a+b), for visual
+orientation only. It is not a calculated density map.
 
 ## Files
 
 - `index.html` and `style.css` provide the full-screen canvas and controls.
 - `main.js` handles pointer input, launch state and the animation clock.
+- `src/catalogue.js` generates miniature orbits, hints and discovery feedback.
+- `src/classification.js` computes circularity and classifies launches.
 - `src/render.js` draws the galaxy, arrow, star and trail and maps coordinates.
-- `src/plummer.js` supplies potential(x, y) and acceleration(x, y).
+- `src/plummer.js` and `src/miyamoto-nagai.js` supply potential and acceleration in 3D.
 - `src/physics.js` accepts a field module with those functions and implements
   leapfrog and the conserved quantities independently of the browser.
-- `test/physics.test.js` contains the numerical checks.
+- `src/spatial-catalogue.js` contains Level 2 examples, hints and discoveries.
+- `src/thumbnail.js` paints static Level 1 paths.
+- `src/previews.js` projects cached Level 2 and 3 paths with the corresponding galaxies.
+- `src/level2.js` handles shared 3D interaction, level switching and the animation clock.
+- `src/level3.js` provides the static-field comparison, example launches and diagnostics.
+- `src/projection.js` handles orthographic projection and edits in either plane.
+- `src/galaxy.js` projects a shared cloud of galaxy particles.
+- `src/spatial-view.js` draws all three views and their axis indicators.
+- `test/physics.test.js` and `test/spatial.test.js` cover integration and forces.
+- `test/spatial-classification.test.js` checks all four families, thresholds and perturbations.
+- `test/transition.test.js` exercises the guided transition and camera controls.
+- `test/projection.test.js` checks projections and shared launch edits.
+- `test/catalogue.test.js` checks hint and discovery behaviour.
+- `test/classification.test.js` checks circularity and classification boundaries.

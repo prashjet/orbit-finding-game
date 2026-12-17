@@ -1,10 +1,18 @@
-const canvas = document.querySelector('canvas')
+import { paintGalaxy } from './galaxy.js'
+import { projection } from './projection.js'
+
+const canvas = document.querySelector('#sky')
 const ctx = canvas.getContext('2d')
 // Cache the galaxy and accumulate trails without storing an ever-growing path.
 const sky = document.createElement('canvas')
 const trail = document.createElement('canvas')
+const previousTrail = document.createElement('canvas')
+const starSprite = document.createElement('canvas')
+const glowRadius = 28
 const ink = trail.getContext('2d')
 let cx, cy, scale
+let path = [], previous = []
+let stride = 4, samples = 0
 
 export function position(event) {
   return { x: (event.clientX-cx)/scale, y: (cy-event.clientY)/scale }
@@ -16,39 +24,10 @@ function screen({ x, y }) {
 
 export function outside(star) {
   const [x, y] = screen(star)
-  return x < -10 || x > 2*cx+10 || y < -10 || y > 2*cy+10
-}
-
-function galaxy() {
-  const g = sky.getContext('2d')
-  const glow = g.createRadialGradient(cx, cy, 0, cx, cy, scale*5)
-  for (const [radius, color] of [
-    [0, '#fff9e9'], [.035, '#ffe4d7'], [.09, '#dbb9fb'], [.17, '#9274df'],
-    [.28, '#493e96'], [.45, '#202052'], [.72, '#0f102b'], [1, '#070817']
-  ]) glow.addColorStop(radius, color)
-  g.fillStyle = glow
-  g.fillRect(0, 0, cx*2, cy*2)
-
-  // A faint background sky and a spherical cloud with Plummer projected density.
-  for (let i = 0; i < cx*cy/160; i++) {
-    g.fillStyle = 'rgba(207,217,255,' + Math.random()**3*0.8 + ')'
-    const size = 0.5 + Math.random()**5*1.5
-    g.fillRect(Math.random()*2*cx, Math.random()*2*cy, size, size)
-  }
-  g.fillStyle = '#fff2ff35'
-  for (let i = 0; i < 25000; i++) {
-    const r = scale*Math.sqrt(1/Math.random() - 1)
-    const angle = Math.random()*2*Math.PI
-    const size = 0.4 + Math.random()**4*1.3
-    g.fillRect(cx + r*Math.cos(angle), cy + r*Math.sin(angle), size, size)
-  }
+  return Math.abs(x - cx) >= cx + glowRadius || Math.abs(y - cy) >= cy + glowRadius
 }
 
 export function resize() {
-  const old = document.createElement('canvas')
-  old.width = trail.width
-  old.height = trail.height
-  old.getContext('2d').drawImage(trail, 0, 0)
   const previousScale = scale
   const previousX = cx
   const previousY = cy
@@ -56,23 +35,53 @@ export function resize() {
   cy = canvas.clientHeight/2
   scale = Math.min(cx, cy)/4
   const ratio = Math.min(devicePixelRatio, 2)
-  for (const layer of [canvas, sky, trail]) {
+  for (const layer of [canvas, sky, trail, previousTrail]) {
+    const preserve = previousScale && (layer === trail || layer === previousTrail)
+    const old = document.createElement('canvas')
+    if (preserve) {
+      old.width = layer.width
+      old.height = layer.height
+      old.getContext('2d').drawImage(layer, 0, 0)
+    }
     layer.width = 2*cx*ratio
     layer.height = 2*cy*ratio
-    layer.getContext('2d').scale(ratio, ratio)
+    const context = layer.getContext('2d')
+    context.scale(ratio, ratio)
+    if (preserve) {
+      const k = scale/previousScale
+      context.drawImage(old, cx-previousX*k, cy-previousY*k, 2*previousX*k, 2*previousY*k)
+    }
   }
-  if (previousScale) {
-    const k = scale/previousScale
-    ink.drawImage(old, cx-previousX*k, cy-previousY*k, 2*previousX*k, 2*previousY*k)
-  }
-  galaxy()
+  paintGalaxy({ g: sky.getContext('2d'), cx, cy, scale, width: 2*cx, height: 2*cy }, projection(0, 0), 1)
+  prepareStar(ratio)
 }
 
-export function clearTrail() {
+// Replace the comparison layer only when a launch is committed.
+export function startTrail(keepPrevious) {
+  previous = keepPrevious ? path : []
+  path = []
+  stride = 4
+  samples = 0
+  const muted = previousTrail.getContext('2d')
+  muted.clearRect(0, 0, 2*cx, 2*cy)
+  if (keepPrevious) {
+    muted.drawImage(trail, 0, 0, 2*cx, 2*cy)
+    muted.save()
+    muted.globalCompositeOperation = 'source-in'
+    muted.fillStyle = '#a4baff99'
+    muted.fillRect(0, 0, 2*cx, 2*cy)
+    muted.restore()
+  }
   ink.clearRect(0, 0, 2*cx, 2*cy)
 }
 
 export function trace(from, to) {
+  // Keep the entire shape for rotation without unbounded history.
+  if (samples++ % stride === 0) path.push({ x: from.x, y: from.y, z: 0 })
+  if (path.length >= 16000) {
+    path = path.filter((_, i) => i % 2 === 0)
+    stride *= 2
+  }
   ink.beginPath()
   ink.moveTo(...screen(from))
   ink.lineTo(...screen(to))
@@ -84,52 +93,120 @@ export function trace(from, to) {
   ink.stroke()
 }
 
-function drawStar(x, y) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, 28)
+// Render the full gradient once so canvas edges only clip a finished image.
+function prepareStar(ratio) {
+  const r = glowRadius
+  starSprite.width = starSprite.height = Math.ceil(2*r*ratio)
+  const g = starSprite.getContext('2d')
+  g.scale(ratio, ratio)
+  const light = g.createRadialGradient(r, r, 0, r, r, r)
   light.addColorStop(0, '#ffffed')
   light.addColorStop(.18, '#fffbd0')
   light.addColorStop(.24, '#ffb52e')
   light.addColorStop(.4, '#ff9d2199')
   light.addColorStop(1, '#ff821000')
-  ctx.fillStyle = light
-  ctx.fillRect(x-28, y-28, 56, 56)
+  g.fillStyle = light
+  g.fillRect(0, 0, 2*r, 2*r)
 }
 
-function arrow(x, y, dx, dy, demo) {
+export function arrow(x, y, dx, dy, demo, context = ctx) {
   const length = Math.hypot(dx, dy)
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(Math.atan2(dy, dx))
-  ctx.strokeStyle = '#ffda80'
-  ctx.lineWidth = 2.5
-  ctx.lineCap = 'round'
-  if (demo) {
-    ctx.beginPath()
-    ctx.arc(0, 0, 17, 0, 2*Math.PI)
-    ctx.lineWidth = 1
-    ctx.stroke()
-    ctx.lineWidth = 2.5
-    ctx.setLineDash([6, 7])
+  context.save()
+  context.translate(x, y)
+  context.rotate(Math.atan2(dy, dx))
+  context.strokeStyle = demo ? '#ffda80' : '#abf5ff'
+  if (!demo) {
+    context.shadowColor = '#11132f'
+    context.shadowBlur = 4
+    context.setLineDash([6, 5])
   }
-  ctx.beginPath()
-  ctx.moveTo(demo ? 24 : 0, 0)
-  ctx.lineTo(length, 0)
-  ctx.stroke()
-  ctx.setLineDash([])
+  context.lineWidth = 2.5
+  context.lineCap = 'round'
+  if (demo) {
+    context.beginPath()
+    context.arc(0, 0, 17, 0, 2*Math.PI)
+    context.lineWidth = 1
+    context.stroke()
+    context.lineWidth = 2.5
+    context.setLineDash([6, 7])
+  }
+  context.beginPath()
+  context.moveTo(demo ? 24 : 0, 0)
+  context.lineTo(length, 0)
+  context.stroke()
+  context.setLineDash([])
   const head = Math.min(12, length/2)
-  ctx.beginPath()
-  ctx.moveTo(length-head, -head*.55)
-  ctx.lineTo(length, 0)
-  ctx.lineTo(length-head, head*.55)
-  ctx.stroke()
-  ctx.restore()
+  context.beginPath()
+  context.moveTo(length-head, -head*.55)
+  context.lineTo(length, 0)
+  context.lineTo(length-head, head*.55)
+  context.stroke()
+  context.restore()
 }
 
-export function draw(star, aim) {
+export function hitTest(event, launch) {
+  if (!launch) return null
+  const [x, y] = screen(launch)
+  const dx = launch.dx*scale
+  const dy = -launch.dy*scale
+  const px = event.clientX - x
+  const py = event.clientY - y
+  return pickHandle(px, py, dx, dy, event.pointerType)
+}
+
+export function pickHandle(px, py, dx, dy, pointerType) {
+  const base = Math.hypot(px, py)
+  const tip = Math.hypot(px-dx, py-dy)
+  const radius = pointerType === 'touch' ? 23 : 16
+  // For a very short arrow the centre dot and outer ring remain distinct.
+  if (Math.hypot(dx, dy) < 8 && base <= radius) {
+    return tip <= 7 ? 'velocity' : 'position'
+  }
+  if (tip <= radius && tip < base) return 'velocity'
+  if (base <= radius) return 'position'
+  // The shaft remains usable if moving the launch point pushed the tip offscreen.
+  const fraction = (px*dx + py*dy)/(dx*dx + dy*dy)
+  if (fraction > 0 && fraction < 1 && Math.hypot(px-fraction*dx, py-fraction*dy) < 8) {
+    return 'velocity'
+  }
+  return null
+}
+
+export function handle(x, y, radius, color, context = ctx) {
+  context.beginPath()
+  context.arc(x, y, radius, 0, 2*Math.PI)
+  context.fillStyle = '#10142bc9'
+  context.fill()
+  context.strokeStyle = color
+  context.lineWidth = 2.5
+  context.stroke()
+}
+
+export function draw(star, launch) {
   ctx.drawImage(sky, 0, 0, 2*cx, 2*cy)
+  ctx.drawImage(previousTrail, 0, 0, 2*cx, 2*cy)
   ctx.drawImage(trail, 0, 0, 2*cx, 2*cy)
-  const [x, y] = screen(star ?? { x: -2.05, y: 0.65 })
-  if (!star) arrow(x, y, scale*.55, scale*1.35, true)
-  if (aim) arrow(x, y, aim.x*scale, -aim.y*scale, false)
-  drawStar(x, y)
+  if (launch) {
+    const [x, y] = screen(launch)
+    const dx = launch.dx*scale
+    const dy = -launch.dy*scale
+    arrow(x, y, dx, dy, false)
+    handle(x, y, 13, '#ffda80')
+    handle(x+dx, y+dy, 4, '#abf5ff')
+  } else {
+    arrow(...screen({ x: -2.05, y: 0.65 }), scale*.55, scale*1.35, true)
+  }
+  if (star && outside(star)) return
+  const [x, y] = screen(star ?? launch ?? { x: -2.05, y: 0.65 })
+  const r = glowRadius
+  if (star || !launch) ctx.drawImage(starSprite, x-r, y-r, 2*r, 2*r)
+}
+
+// The level transition tilts only the frozen orbital plane, not the sky.
+export function frozenPlane() {
+  return { canvas, cx, cy, scale, path, previous }
+}
+
+export function paintStar(context, x, y, radius) {
+  context.drawImage(starSprite, x-radius, y-radius, 2*radius, 2*radius)
 }
