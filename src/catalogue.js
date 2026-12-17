@@ -1,3 +1,5 @@
+import { collection, trajectory, orbitRecord } from './collection.js'
+import { offerReplacement } from './favourite.js'
 import { paintThumbnail } from './thumbnail.js'
 import { step } from './physics.js'
 import * as plummer from './plummer.js'
@@ -29,10 +31,9 @@ const examples = {
   }
 }
 
-const hint = document.querySelector('#hint')
-const progress = document.querySelector('#progress')
+let hint, progress
 const cards = new Map()
-const found = new Set()
+const demo = new Set()
 
 // Reintegrate a copy so a thumbnail can show more than the first few seconds.
 function illustrate(canvas, initial, duration, discovered) {
@@ -50,6 +51,10 @@ function name(type) {
 }
 
 export function setupCatalogue() {
+  cards.clear()
+  demo.clear()
+  hint = document.querySelector('#hint')
+  progress = document.querySelector('#progress')
   for (const [type, example] of Object.entries(examples)) {
     const card = document.createElement('button')
     card.innerHTML = `<canvas width="180" height="180" aria-hidden="true"></canvas>
@@ -57,42 +62,59 @@ export function setupCatalogue() {
     card.setAttribute('aria-label', 'Show hint for undiscovered path ' + (cards.size + 1))
     illustrate(card.querySelector('canvas'), example.star, example.duration, false)
     card.onclick = () => {
-      hint.textContent = found.has(type)
+      hint.textContent = collection.get(1,type) || demo.has(type)
         ? name(type) + ' · ' + example.explanation
         : 'Hint · ' + example.hint
     }
     document.querySelector('#cards').append(card)
     cards.set(type, card)
   }
+  for (const record of collection.entries) if (record.level===1) reveal(record)
 }
 
 export function seedLevel1() {
-  for (const [type, example] of Object.entries(examples)) discover(type, example.star)
+  for (const [type, example] of Object.entries(examples)) discover(type, example.star, true)
   return examples.rosette.star
 }
 
-export function discover(type, initial) {
-  if (!cards.has(type)) return
-  if (found.has(type)) {
-    hint.textContent = name(type) + ' · Adjust the ring or arrow to try another orbit'
+export function discover(type, initial, demonstration=false) {
+  const card = cards.get(type)
+  if (!card) return
+  if (demonstration) {
+    demo.add(type)
+    reveal(orbitRecord(1,type,initial))
     return
   }
-  found.add(type)
-  const card = cards.get(type)
-  const example = examples[type]
-  const radius = Math.hypot(initial.x, initial.y)
-  // Use roughly one local circular period, or several for a rosette.
-  const period = 2*Math.PI*(1 + radius**2)**0.75
-  const duration = type === 'escape' ? 6 : Math.min(150, type === 'rosette' ? Math.max(45, 3*period) : period)
-  illustrate(card.querySelector('canvas'), initial, duration, true)
+  const {record,replace} = collection.offer(1,type,initial)
+  if (record) {
+    reveal(record)
+    hint.textContent = name(type) + ' discovered! ' + examples[type].explanation
+  } else {
+    hint.textContent = name(type) + ' · Adjust the ring or arrow to try another orbit'
+    if (replace) offerReplacement(card,replace,saved=>{
+      paintSaved(saved)
+      hint.textContent = name(type) + ' updated in Orbit Studio.'
+    })
+  }
+}
+
+function paintSaved(record) {
+  const points=trajectory(record).map(p=>[p.x,p.y])
+  paintThumbnail(cards.get(record.type).querySelector('canvas'),points,true)
+}
+
+function reveal(record) {
+  const {type}=record
+  const card=cards.get(type)
+  const count=[...cards.keys()].filter(t=>demo.has(t) || collection.get(1,t)).length
+  paintSaved(record)
   card.classList.add('found')
   card.removeAttribute('aria-label')
   card.querySelector('strong').textContent = name(type)
   card.querySelector('small').textContent = '✓ Discovered'
   card.querySelector('em').textContent = 'Explain orbit'
-  progress.textContent = found.size + ' of 4 orbits discovered'
-  hint.textContent = name(type) + ' discovered! ' + example.explanation
-  if (found.size === cards.size) {
+  progress.textContent = count + ' of 4 orbits discovered'
+  if (count === cards.size) {
     progress.textContent = '★ All 4 orbits discovered!'
     document.querySelector('#sphereGoal').textContent =
       'You found very different paths in the same galaxy just by changing the star’s starting position and velocity.'

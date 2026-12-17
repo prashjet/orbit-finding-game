@@ -31,7 +31,7 @@ const stages = {
 }
 
 export function missionOpen() {
-  return document.querySelector('#mission').open
+  return document.querySelector('#mission').open || document.querySelector('#studio')?.open
 }
 
 export function showMission(stage, { review = false, onContinue } = {}) {

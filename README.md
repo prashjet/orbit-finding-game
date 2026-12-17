@@ -7,6 +7,39 @@ mission heading to review it at any time during play. The briefing pauses
 the simulation and discovery clock and blocks editing until dismissed.
 Individual discoveries leave play uninterrupted.
 
+## Orbit Studio and shared computers
+
+Use the base URL for a student session. **Orbit Studio** opens a static
+collection of the student's own paths from any level. Closing it resumes
+play. The first successful launch for each family is saved automatically.
+Try a different launch of that family and choose **Replace with current orbit**
+on its card to keep the new example. A new launch cancels the offer.
+The two box families are separate. Replacing a favourite preserves its
+style and does not increase progress.
+
+On refresh, choose **Resume session** to restart the last launch in each
+visited level. Live trails and camera angles are kept during ordinary
+navigation but are not recorded across reloads. A refresh during the
+guided introduction may repeat the guide. On a shared computer, choose
+**Start new session** and confirm before each new student. This removes
+only Orbit Lab's session. Use one tab per computer. A conflicting save
+or unavailable storage leaves changes in memory with a warning in Studio.
+
+The direct practice links with `?level=1-end`, `2`, `2-end` or `3` are
+isolated from the student session. Seeded examples never enter Studio.
+
+The version 1 `orbit-lab.session` localStorage record stores model IDs,
+parameters, six initial coordinates, fixed timestep, step count and sample
+stride. Paths are reconstructed locally and cached in memory. Styles are
+keyed separately by level and family. Incompatible saves are left untouched
+until a confirmed reset.
+
+This milestone stops at collection management. The next visual pass will
+show several simultaneous, softly coloured launches per galaxy on the
+landing page. The planned take-home GIF will combine a student's choice
+of one or more saved trajectories from one galaxy with a shared camera
+and scale. Animated gallery, editing, QR sharing and export are pending.
+
 ## Level 1 · Spherical Galaxy
 
 Press anywhere to place the star, drag in the direction you want it to move,
@@ -27,9 +60,9 @@ Try to match the four catalogue paths in any order. Select any card for a
 hint from the start. Discovering a path reveals its scientific name and
 physics explanation. Select the card again to review the explanation. Let each launch run for
 2.8 seconds of animation before editing it. Leaving the view early still
-counts for escape. Each gold thumbnail replays the first successful
+counts for escape. Each gold thumbnail replays the saved
 initial conditions with the same integrator, scaled to fit. Its time span
-can differ from the visible trail. Clearing keeps discoveries until reload.
+can differ from the visible trail. Clearing keeps saved discoveries.
 
 Append `?dev` to the URL to show the launch energy, absolute circularity
 and classification. The readout updates on release.
@@ -66,7 +99,7 @@ the planar demonstration launch, also used after clearing Level 1.
 - Drag empty space for a new launch in that projection. Both panels share
   x and vx. The remaining perpendicular pair is preserved even on a fresh drag.
 - Release to restart. Gold shows the new orbit and muted blue the preceding
-  attempt. Reload the base URL to return to Level 1.
+  attempt.
 
 ### Discoveries in the flattened galaxy
 
@@ -98,8 +131,7 @@ See the [calibration notes](exploration/bonus.md) and [archived interface](explo
 
 After the three Level 2 discoveries, choose **Level 3 · Triaxial Galaxy**.
 Return using the Level 2 and Level 1 buttons below
-the Level 3 cards. The current page retains discoveries, first successful
-paths and the separate launches for each level. Reloading starts a new session.
+the Level 3 cards. Each level keeps its own launch and discoveries.
 For playtesting, open [Level 3 directly](http://127.0.0.1:8000/?level=3)
 or [show the diagnostics](http://127.0.0.1:8000/?level=3&dev).
 
@@ -370,6 +402,8 @@ orientation only. It is not a calculated density map.
 
 - `index.html` and `style.css` provide the full-screen canvas and controls.
 - `main.js` handles pointer input, launch state and the animation clock.
+- `src/collection.js` manages saved launches, reconstruction and persistence.
+- `src/studio.js` and `src/favourite.js` show the collection and replacement controls.
 - `src/catalogue.js` generates miniature orbits, hints and discovery feedback.
 - `src/classification.js` computes circularity and classifies launches.
 - `src/render.js` draws the galaxy, arrow, star and trail and maps coordinates.

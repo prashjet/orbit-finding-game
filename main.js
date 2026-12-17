@@ -1,3 +1,5 @@
+import { collection, startCollection } from './src/collection.js'
+import { setupStudio } from './src/studio.js'
 import { missionOpen, showMission } from './src/missions.js'
 import * as field from './src/plummer.js'
 import { step } from './src/physics.js'
@@ -81,6 +83,7 @@ function updatePreview(event) {
 
 canvas.addEventListener('pointerdown', event => {
   if (inSpace || loadingSpace || drag || event.button !== 0) return
+  collection.cancel()
   const mode = view.hitTest(event, launch) ?? 'new'
   const start = view.position(event)
   const preview = mode === 'new' ? { ...start, dx: 0, dy: 0 } : { ...launch }
@@ -124,9 +127,11 @@ canvas.addEventListener('pointerup', event => {
   drag = null
   canvas.style.cursor = view.hitTest(event, launch) ? 'grab' : 'crosshair'
   launchStar()
+  collection.visit(1,initial)
 })
 
 function launchStar() {
+  collection.cancel()
   const { x, y, dx, dy } = launch
   star = { x, y, vx: dx/velocityScale, vy: dy/velocityScale }
   initial = { ...star }
@@ -182,7 +187,11 @@ function animate(now) {
   frame = requestAnimationFrame(animate)
 }
 
-clear.addEventListener('click', reset)
+clear.addEventListener('click', () => {
+  collection.cancel()
+  collection.visit(1,null)
+  reset()
+})
 // The continue button can change the canvas height on portrait screens.
 const layout = new ResizeObserver(() => {
   if (inSpace) return
@@ -194,6 +203,8 @@ layout.observe(canvas)
 let resumeSpace
 function revisitSphere() {
   inSpace = false
+  collection.cancel()
+  collection.visit(1)
   view.resize()
   redraw()
   layout.observe(canvas)
@@ -210,6 +221,7 @@ function revisitSphere() {
 async function enterSpace(direct,entry) {
   if (inSpace || loadingSpace || drag) return
   loadingSpace = true
+  collection.cancel()
   try {
     // Keep Level 1 usable if the browser cannot load a Level 2 dependency.
     if (resumeSpace) resumeSpace()
@@ -232,10 +244,18 @@ async function enterSpace(direct,entry) {
   clear.disabled = true
 }
 
+const level = new URLSearchParams(location.search).get('level')
+const practice = ['1-end','2-end','2','3'].includes(level)
+startCollection(practice)
+await setupStudio(practice)
 view.resize()
 reset()
 setupCatalogue()
-const level = new URLSearchParams(location.search).get('level')
+const saved = collection.launch(1)
+if (saved) {
+  launch={x:saved.x,y:saved.y,dx:saved.vx*velocityScale,dy:saved.vy*velocityScale}
+  launchStar()
+}
 if (level === '1-end') {
   const { x, y, vx, vy } = seedLevel1()
   launch = { x, y, dx: vx*velocityScale, dy: vy*velocityScale }
@@ -247,7 +267,9 @@ if (level === '1-end') {
 } else if (level === '2-end') await enterSpace(true,level)
 else if (level === '3') showMission('third', {onContinue:()=>enterSpace(true,level)})
 else if (level === '2') showMission('disc', {onContinue:()=>enterSpace(true)})
-else showMission('sphere')
+else if (collection.level===2 && !collection.launch(2)) await enterSpace(true)
+else if (collection.level>1) await enterSpace(true,'resume')
+else if (!collection.returning || collection.warning) showMission('sphere')
 
 document.querySelector('#sphereBrief').onclick = () => {
   if (!drag) showMission('sphere', { review: true })
@@ -255,5 +277,6 @@ document.querySelector('#sphereBrief').onclick = () => {
 document.querySelector('#continue').onclick = () => {
   if (drag) return
   if (resumeSpace) return enterSpace(false)
+  if (collection.launch(2)) return enterSpace(true,'resume')
   showMission('disc', { onContinue: () => enterSpace(false) })
 }

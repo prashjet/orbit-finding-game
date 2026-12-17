@@ -12,7 +12,7 @@ export const limits = {
 
 // In the equator the field is Plummer with core length a+b.
 // q = (a+b)/sqrt(R²+(a+b)²) gives a unique circular orbit at energy E.
-function circular(E) {
+export function circular(E) {
   const { a, b, GM } = disc.parameters
   const length = a+b
   let lo = 0, hi = 1

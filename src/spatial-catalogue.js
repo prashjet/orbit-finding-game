@@ -1,3 +1,5 @@
+import { collection, trajectory, orbitRecord } from './collection.js'
+import { offerReplacement } from './favourite.js'
 import { preview3, targets3 } from './level3.js'
 import { analyseSpatial } from './spatial-classification.js'
 
@@ -61,8 +63,10 @@ export function createSpatialCatalogue(message, onComplete, previews, third=fals
   const total = Object.keys(families).length
   const cards = document.querySelector(third ? '#thirdCards' : '#spaceCards')
   const progress = document.querySelector(third ? '#thirdProgress' : '#spaceProgress')
-  const found = new Set()
+  const level = third ? 3 : 2
+  const demo = new Set()
   const buttons = {}
+  let count=0
   for (const [type,target] of Object.entries(families)) {
     const card = document.createElement('button')
     card.innerHTML = '<canvas width="180" height="180" aria-hidden="true"></canvas><strong>?</strong><small>Undiscovered</small><em>Show hint</em>'
@@ -71,7 +75,7 @@ export function createSpatialCatalogue(message, onComplete, previews, third=fals
     previews.set(card.querySelector('canvas'), points, false, third, target.axis)
     let hint = 0
     card.onclick = () => {
-      if (found.has(type)) {
+      if (demo.has(type) || collection.get(level,type)) {
         message(target.name+' · '+target.explanation)
         return
       }
@@ -87,28 +91,57 @@ export function createSpatialCatalogue(message, onComplete, previews, third=fals
     buttons[type] = card
   }
 
-  return result => {
+  for (const record of collection.entries) {
+    if (record.level===level) reveal(record,true)
+  }
+
+  return (result,initial,demonstration=false) => {
     const type = result.type
     if (!third && type === 'equatorial') {
       message('Your star stays close to the galactic plane. In the edge-on view, drag the cyan tip up or down to give it more vertical speed.')
       return
     }
-    if (!buttons[type] || found.has(type)) return
-    const card = buttons[type]
-    const target = families[type]
-    found.add(type)
-    previews.set(card.querySelector('canvas'), result.points, true, third)
+    if (!buttons[type]) return
+    if (demonstration) {
+      demo.add(type)
+      reveal(orbitRecord(level,type,initial),true)
+      return
+    }
+    const {record,replace}=collection.offer(level,type,initial)
+    if (record) {
+      const target=families[type]
+      message(target.name+' discovered! '+target.explanation)
+      if (demo.delete(type)) paint(record)
+      else reveal(record,false)
+    } else if (replace) {
+      offerReplacement(buttons[type],replace,saved=>{
+        paint(saved)
+        message(families[type].name+' updated in Orbit Studio.')
+      })
+    }
+  }
+
+  function paint(record) {
+    previews.set(buttons[record.type].querySelector('canvas'),trajectory(record),true,third)
+  }
+
+  function reveal(record,restoring) {
+    const {type}=record
+    const card=buttons[type]
+    const target=families[type]
+    // During restore some later cards may still be waiting to be painted.
+    paint(record)
     card.classList.add('found')
     card.removeAttribute('aria-label')
     card.querySelector('strong').textContent = target.name
     card.querySelector('small').textContent = '✓ Discovered'
     card.querySelector('em').textContent = 'Explain orbit'
-    progress.textContent = found.size+' of '+total+' orbits discovered'
-    message(target.name+' discovered! '+target.explanation)
-    if (found.size === total) {
+    count++
+    progress.textContent = count+' of '+total+' orbits discovered'
+    if (count === total) {
       progress.textContent = '★ All '+total+' orbits discovered!'
       progress.parentElement.classList.add('complete')
-      onComplete()
+      if (!third || !restoring) onComplete()
     }
   }
 }

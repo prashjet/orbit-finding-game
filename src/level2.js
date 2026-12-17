@@ -1,6 +1,7 @@
+import { collection } from './collection.js'
 import { triaxial } from './triaxial.js'
 import { recogniseTriaxial } from './triaxial-classification.js'
-import { reference, sphericalReference, comparisonTime, comparison, diagnostics3, preview3, editorScale, targets3 } from './level3.js'
+import { reference, sphericalReference, comparisonTime, comparison, diagnostics3, editorScale, targets3 } from './level3.js'
 import { createPreviews } from './previews.js'
 import { missionOpen, showMission } from './missions.js'
 import { analyseSpatial } from './spatial-classification.js'
@@ -59,7 +60,7 @@ export function startLevel2(frozen, onSphere, entry) {
   // A cleared playground shows Level 1's example arrow. Use that same
   // planar launch if there is no student orbit, including direct entry.
   const example = { x: -2.05, y: .65, vx: .55/arrowScale, vy: -1.35/arrowScale }
-  const initial = planar(frozen?.initial ?? example)
+  const initial = planar(frozen?.initial ?? (collection.level===2 ? reference : example))
   const star = planar(frozen?.star ?? initial)
   let state = {
     initial, star, path: [...(frozen?.path ?? []), star], previous: frozen?.previous ?? [],
@@ -69,7 +70,7 @@ export function startLevel2(frozen, onSphere, entry) {
   let drag = null, rotation = null
   let remaining = 0, steps = 0
   let stage = 'transition'
-  const started = performance.now()
+  let started = performance.now()
   const cameraPrompt = 'Drag the main view to look at your orbit from different angles.'
   let explainingPath = false
   let circleComplete = false
@@ -94,8 +95,8 @@ export function startLevel2(frozen, onSphere, entry) {
     discCatalogue.scrollTop = 0
   }
 
-  // The two catalogues keep their own discovery sets and first successful
-  // paths. Save the live scene separately so revisiting never restarts it.
+  // The collection owns discoveries. Keep the two live scenes separate
+  // so revisiting a level within the same page preserves its animation.
   function snapshot() {
     return {state, yaw, tilt, steps, remaining, pending, check, debug:diagnostics.textContent}
   }
@@ -116,6 +117,7 @@ export function startLevel2(frozen, onSphere, entry) {
   }
 
   function displayLevel(isThird) {
+    collection.cancel()
     highlight(null)
     third = isThird
     section.classList.toggle('third',third)
@@ -136,6 +138,7 @@ export function startLevel2(frozen, onSphere, entry) {
     ;({state,yaw,tilt,steps,remaining,pending,check} = saved)
     diagnostics.textContent = saved.debug
     displayLevel(isThird)
+    collection.visit(isThird ? 3 : 2)
     guide.classList.add('dismissed')
   }
 
@@ -144,12 +147,16 @@ export function startLevel2(frozen, onSphere, entry) {
     if (thirdScene) {
       discScene = snapshot()
       restore(thirdScene,true)
+    } else if (collection.launch(3)) {
+      discScene=snapshot()
+      resumeThird()
     } else showMission('third',{onContinue:beginComparison})
   }
 
   function beginComparison() {
     discScene = snapshot()
-    state = {...state, hint:null}
+    collection.cancel()
+    state = {...state}
     morph = {seconds:0, from:state, yaw:yaw%(2*Math.PI), tilt:tilt%(2*Math.PI)}
     stage = 'compare'
     check = pending = null
@@ -185,6 +192,12 @@ export function startLevel2(frozen, onSphere, entry) {
     discCatalogue.inert = false
     steps = remaining = 0
     displayLevel(true)
+    collection.visit(3,state.initial)
+    setupThird()
+    if (developer) recognise()
+  }
+
+  function setupThird() {
     function thirdMessage(text,axis) {
       const hide = axis && state.guideAxis === axis
       highlight(hide ? null : axis)
@@ -194,7 +207,14 @@ export function startLevel2(frozen, onSphere, entry) {
     discoverThird = createSpatialCatalogue(thirdMessage, () => {
       showMission('complete')
     },previews,true)
-    if (developer) recognise()
+  }
+
+  function resumeThird() {
+    state={...state,initial:collection.launch(3) ?? reference,triaxial:1,path:[]}
+    displayLevel(true)
+    setupThird()
+    yaw=-.6
+    relaunch()
   }
 
   toThird.onclick = openThird
@@ -252,6 +272,7 @@ export function startLevel2(frozen, onSphere, entry) {
   }
 
   function recognise() {
+    collection.cancel()
     pending = null
     check = null
     if (third) {
@@ -302,6 +323,7 @@ export function startLevel2(frozen, onSphere, entry) {
     state.brightness = 0
     model.textContent = 'Flattened Galaxy'
     stage = 'look'
+    if (frozen) collection.visit(2)
     recognise()
     relaunched = now
     reset.hidden = false
@@ -383,6 +405,7 @@ export function startLevel2(frozen, onSphere, entry) {
   for (const [axis, panel] of Object.entries(panels)) {
     panel.onpointerdown = event => {
       if (stage !== 'edit' || drag || rotation || event.button !== 0) return
+      collection.cancel()
       const start = pointer(event, axis)
       const mode = hit(event, axis) ?? 'new'
       drag = { id: event.pointerId, start, mode, original: state.initial }
@@ -411,6 +434,7 @@ export function startLevel2(frozen, onSphere, entry) {
       }
       drag = null
       relaunch()
+      if (discover) collection.visit(third ? 3 : 2,state.initial)
       panel.style.cursor = 'grab'
     }
     panel.onlostpointercapture = event => {
@@ -438,9 +462,12 @@ export function startLevel2(frozen, onSphere, entry) {
 
   function frame(now) {
     if (!active) return
-    const seconds = Math.min(.1, Math.max(0, (now-last)/1000))
+    const elapsedMs = Math.max(0,now-last)
+    const seconds = Math.min(.1, elapsedMs/1000)
     last = now
     if (missionOpen()) {
+      started += elapsedMs
+      if (relaunched !== undefined) relaunched += elapsedMs
       animationFrame = requestAnimationFrame(frame)
       return
     }
@@ -509,8 +536,8 @@ export function startLevel2(frozen, onSphere, entry) {
       if (!drag) advance(seconds)
       if (!drag && check) runCheck()
       if (!drag && !rotation && pending && steps*dt >= pending.delay*speed) {
-        if (third) discoverThird({...pending.result,points:preview3(state.initial)})
-        else discover(pending.result)
+        if (third) discoverThird(pending.result,state.initial)
+        else discover(pending.result,state.initial)
         pending = null
       }
     }
@@ -538,29 +565,42 @@ export function startLevel2(frozen, onSphere, entry) {
   // Prevent keyboard interaction with the Level 1 controls behind the scene.
   document.querySelector('main').inert = true
   document.querySelector('aside').inert = true
-  if (entry === '3' || entry === '2-end') {
+  if (entry === '3' || entry === '2-end' || entry === 'resume') {
     section.classList.add('playing','editable')
     guideBrief.hidden = true
-    discCatalogue.hidden = toThird.hidden = false
+    discCatalogue.hidden = false
+    toThird.hidden = entry !== '3'
+    panels.y.setAttribute('aria-label','Edit position and velocity in x and y')
+    panels.z.setAttribute('aria-label','Edit position and velocity in x and z')
     discover = createSpatialCatalogue(message,unlockThird,previews)
     resize()
-    if (entry === '3') beginComparison()
+    if (entry === 'resume') {
+      const level=collection.level
+      displayLevel(false)
+      state.initial=collection.launch(2) ?? reference
+      state.path=[]
+      relaunch()
+      if (level===3) {
+        discScene=snapshot()
+        resumeThird()
+      } else collection.visit(2)
+    } else if (entry === '3') beginComparison()
     else {
       // Playtest checkpoint. Use the normal discovery handlers so progress,
       // cards and return navigation all behave like a completed Level 2.
       stage = 'edit'
-      panels.y.setAttribute('aria-label','Edit position and velocity in x and y')
-      panels.z.setAttribute('aria-label','Edit position and velocity in x and z')
-      for (const type of Object.keys(coreTargets)) discover(analyseSpatial(targetStar(type)))
+      for (const type of Object.keys(coreTargets)) discover({type},targetStar(type),true)
       state.initial = targetStar('tube')
       state.path = []
       relaunch()
+      pending=null
       advance(4)
       message('All three orbits discovered! Choose Level 3 to see what happens when we change the shape of the disc.')
     }
   }
   return function resume() {
     active = true
+    collection.visit(3)
     document.querySelector('main').inert = document.querySelector('aside').inert = true
     section.hidden = thirdCatalogue.hidden = false
     resize()
