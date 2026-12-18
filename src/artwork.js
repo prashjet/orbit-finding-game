@@ -1,7 +1,8 @@
 // Display settings never change a launch or the integrator's clock.
 import { projection } from './projection.js'
 import { particles, shapeTransform, visualAxisY } from './galaxy.js'
-import { prepareScene, sampleOrbit } from './showcase.js'
+import { prepareScene } from './showcase.js'
+import { cameraAngle, loopPlan, movingStar, pathMetrics, taper } from './loop.js'
 import { targets } from './spatial-catalogue.js'
 import { targets3 } from './level3.js'
 
@@ -23,7 +24,7 @@ export function nameOf({level,type}) {
 }
 
 export function homeView(level) {
-  return {yaw:[0,0,22,-34][level],tilt:[0,0,64,43][level],zoom:1,rotate:level!==1}
+  return {yaw:[0,0,22,-34][level],tilt:[0,0,64,43][level],zoom:1,offsetX:0,offsetY:0,rotate:level!==1}
 }
 
 export function applyPreset(style,records,name) {
@@ -39,8 +40,8 @@ export function applyPreset(style,records,name) {
 export function settingsFor(records,saved,previous) {
   const base={...homeView(records[0].level),format:'Square',speed:1,spin:8,caption:'None'}
   const style=applyPreset(base,records,'Aurora')
-  if (saved?.lines) return structuredClone(saved)
-  if (!previous || records.length===1) return style
+  if (saved?.lines) return {...style,...structuredClone(saved)}
+  if (!previous) return style
 
   // Keep existing colours even when the new orbit sorts before the original.
   const {lines}=applyPreset(style,records,previous.preset)
@@ -125,42 +126,75 @@ function galaxy(g,record,project,size,style,unit) {
   g.restore()
 }
 
-function trail(g,orbit,project,scale,time,line,unit) {
+function trail(g,orbit,project,scale,plan,index,time,line,unit) {
   const {points,interval}=orbit
-  const {i,point,alpha}=sampleOrbit(orbit,time)
+  const {i,point,alpha}=movingStar(orbit,plan,index,time)
+  const {arc,closed}=pathMetrics(orbit)
   const head=project(point)
   const x=head.x*scale,y=-head.y*scale
   const full=line.length===100
   const end=full ? points.length-1 : i
-  const start=full ? 0 : Math.max(0,i-Math.round(points.length*line.length/100))
+  const periodic=plan.tracks[index].period
+  const repeat=periodic ? Math.min(points.length-1,Math.round(periodic/interval)) : 0
+  const length=Math.round((repeat || points.length-1)*line.length/100)
+  const start=full ? 0 : Math.max(repeat ? -repeat : 0,i-length)
   const stride=Math.max(1,Math.ceil((end-start)/2000))
-  g.save()
-  g.lineJoin=g.lineCap='round'
-  g.beginPath()
-  for (let j=start;j<end;j+=stride) {
-    const p=project(points[j])
-    g.lineTo(p.x*scale,-p.y*scale)
-  }
-  const last=full ? project(points[end]) : head
-  g.lineTo(last.x*scale,-last.y*scale)
-  g.strokeStyle=line.trail
+  const at=j=>j<0 ? j+repeat : j
+  const distance=j=>arc[at(j)]-(j<0 ? arc[repeat] : 0)
+  const first=distance(start)
+  const total=distance(end)-first
   const opacity=line.alpha*(full ? 1 : alpha)
-  // Layer strokes rather than blurring an entire high-resolution canvas.
-  if (line.glow>0) {
-    for (const width of [1,.44,.2]) {
-      g.globalAlpha=opacity*.095
-      g.lineWidth=(line.width+line.glow*width)*unit
-      g.stroke()
+  g.save()
+  g.lineJoin='round'
+  g.strokeStyle=line.trail
+  function stroke(weight) {
+    if (line.glow>0) {
+      for (const width of [1,.44,.2]) {
+        g.globalAlpha=opacity*weight*.095
+        g.lineWidth=(line.width+line.glow*width)*unit
+        g.stroke()
+      }
     }
+    g.globalAlpha=opacity*weight
+    g.lineWidth=line.width*unit
+    g.stroke()
   }
-  g.globalAlpha=opacity
-  g.lineWidth=line.width*unit
-  g.stroke()
+  // Fade by intrinsic 3D distance so the ends stay fixed as the view turns.
+  // Batch equal opacities, including the entire central 84%, into one stroke.
+  g.lineCap=full && closed ? 'round' : 'butt'
+  g.beginPath()
+  let weight=0
+  for (let j=start;j<end;) {
+    const next=Math.min(end,j<0?0:end,j+stride)
+    const p=project(points[at(j)])
+    const f=total ? ((distance(j)+distance(next))*.5-first)/total : 0
+    const strength=full && closed ? 1 : Math.round(taper(f)*24)/24
+    if (j===start || strength!==weight || (j===0 && start<0)) {
+      if (j!==start) {
+        const last=j===0 && start<0 ? project(points[repeat]) : p
+        g.lineTo(last.x*scale,-last.y*scale)
+        stroke(weight)
+      }
+      g.beginPath()
+      g.moveTo(p.x*scale,-p.y*scale)
+      weight=strength
+    } else g.lineTo(p.x*scale,-p.y*scale)
+    j=next
+  }
+  const last=full ? project(points[end]) : end===0 && start<0 ? project(points[repeat]) : head
+  g.lineTo(last.x*scale,-last.y*scale)
+  stroke(weight)
+
+  // A short highlight follows the star. Split at a periodic return instead
+  // of drawing an artificial segment back to the start.
+  g.lineCap='round'
   g.globalAlpha=alpha*line.alpha
   g.beginPath()
-  for (let j=Math.max(start,i-Math.ceil(.9/interval));j<=i;j++) {
-    const p=project(points[j])
-    g.lineTo(p.x*scale,-p.y*scale)
+  const tail=Math.max(repeat ? -repeat : 0,i-Math.ceil(.9/interval))
+  for (let j=tail;j<=i;j++) {
+    const p=project(points[at(j)])
+    if (j===tail || j===0) g.moveTo(p.x*scale,-p.y*scale)
+    else g.lineTo(p.x*scale,-p.y*scale)
   }
   g.lineTo(x,y)
   g.lineWidth=(line.width+1)*unit
@@ -208,7 +242,8 @@ function annotate(g,w,h,records,style) {
 
 // Render to any canvas dimensions. A single scale fits the largest radius
 // over every trajectory and every angle. The camera never changes the data.
-export function paintArtwork(g,w,h,scene,records,style,time,yaw) {
+export function paintArtwork(g,w,h,scene,records,style,time,plan=loopPlan(scene,style)) {
+  const yaw=cameraAngle(plan,style,time)
   g.save()
   g.fillStyle=style.background
   g.fillRect(0,0,w,h)
@@ -219,30 +254,29 @@ export function paintArtwork(g,w,h,scene,records,style,time,yaw) {
   const size=Math.min(w,h-captionHeight)
   const project=projection(yaw*Math.PI/180,style.tilt*Math.PI/180)
   g.save()
-  g.translate(w/2,(h-captionHeight)/2)
+  g.translate(w*(.5+(style.offsetX ?? 0)),(h-captionHeight)*(.5+(style.offsetY ?? 0)))
   galaxy(g,records[0],project,size*style.zoom,style,unit)
   const scale=size*.43*style.zoom/scene.extent
-  const heads=scene.orbits.map((orbit,i)=>trail(g,orbit,project,scale,
-    time+orbit.duration*(.16+.25*i),style.lines[records[i].type],unit))
+  const heads=scene.orbits.map((orbit,i)=>trail(g,orbit,project,scale,plan,i,
+    time,style.lines[records[i].type],unit))
   for (const head of heads) drawStar(g,head,unit)
   g.restore()
   if (captionHeight) annotate(g,w,h,records,style)
   g.restore()
 }
 
-// Separate the display clock from simulation time. Adjusting speed mid-play
-// only affects future frames and does not jump to a different position.
+// Preview the exact same loop as the encoder, regardless of display refresh rate.
 export function artworkPainter(records,style) {
   const scene=prepareScene(records)
-  let last,elapsed=0,turn=0
+  let last,elapsed=0
   return {
-    angle(){ return style.yaw+turn },
-    resetAngle(){ turn=0 },
+    angle(){ return cameraAngle(loopPlan(scene,style),style,elapsed) },
+    resetAngle(){ elapsed=0 },
     draw(canvas,seconds) {
       const dt=last===undefined ? 0 : Math.min(.1,seconds-last)
       last=seconds
-      elapsed+=dt*1.65*style.speed
-      if (style.rotate) turn=(turn+dt*style.spin)%360
+      const plan=loopPlan(scene,style)
+      elapsed=(elapsed+dt)%plan.seconds
       const ratio=Math.min(2,devicePixelRatio)
       const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
       if (!w || !h) return
@@ -252,7 +286,7 @@ export function artworkPainter(records,style) {
       }
       const g=canvas.getContext('2d')
       g.setTransform(1,0,0,1,0,0)
-      paintArtwork(g,w,h,scene,records,style,elapsed,style.yaw+turn)
+      paintArtwork(g,w,h,scene,records,style,elapsed,plan)
     }
   }
 }

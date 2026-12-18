@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Lab · Stellar orbits</title>
-  <link rel="stylesheet" href="./style.css?v=24">
-  <link rel="stylesheet" href="./studio.css?v=24">
+  <link rel="stylesheet" href="./style.css?v=27">
+  <link rel="stylesheet" href="./studio.css?v=27">
 </head>
 <body>
   <main>
@@ -78,16 +78,22 @@
   </aside>
   <dialog id="studio" class="collectionPanel" aria-labelledby="studioTitle">
     <div class="studioBar">
-      <h2 id="studioTitle">Orbit Studio</h2>
+      <h2 id="studioTitle" tabindex="-1">Orbit Studio</h2>
       <button id="studioMotion" class="motion">Pause motion</button>
       <button id="closeStudio" autofocus>Back to exploring</button>
     </div>
+    <nav id="studioNav">
+      <button id="discoveries">My discoveries</button>
+      <button id="artworks">My Artwork</button>
+    </nav>
     <p id="galleryCount"></p>
-    <div id="collection"></div>
+    <div id="gallery"></div>
+    <section id="takeHome" hidden></section>
     <section id="focusOrbit" hidden>
       <div class="artTop">
-        <button id="allOrbits">← All discoveries</button>
+        <button id="allOrbits">← Orbit Studio</button>
         <span id="artStatus" role="status"></span>
+        <button id="saveWork" class="primary">Save and take home</button>
       </div>
       <div id="workbench">
         <div class="artLeft">
@@ -109,13 +115,14 @@
           <h3 id="galaxyName"></h3>
           <div id="members" role="group" aria-labelledby="galaxyName"></div>
           <p id="membersNote"></p>
+          <button id="exploreMore">Explore this galaxy</button>
           <details>
             <summary>Orbit and star</summary>
             <select id="editLine" aria-label="Orbit to customise"></select>
             <div id="lineTools"></div>
           </details>
           <details><summary>Galaxy</summary><div id="cloudTools"></div></details>
-          <details><summary>Camera and speed</summary><div id="viewTools"></div></details>
+          <details><summary>Camera and speed</summary><small id="sweepNote"></small><div id="viewTools"></div></details>
           <details><summary>Background and labels</summary><div id="layoutTools"></div></details>
         </div>
       </div>
@@ -162,26 +169,30 @@
   <script type="importmap">
     {
       "imports": {
-        "./src/artwork.js": "./src/artwork.js?v=24",
-        "./src/editor.js": "./src/editor.js?v=24",
-        "./src/collection.js": "./src/collection.js?v=24",
-        "./src/favourite.js": "./src/favourite.js?v=24",
-        "./src/showcase.js": "./src/showcase.js?v=24",
-        "./src/studio.js": "./src/studio.js?v=24",
-        "./src/thumbnail.js": "./src/thumbnail.js?v=24",
-        "./src/catalogue.js": "./src/catalogue.js?v=24",
-        "./src/galaxy.js": "./src/galaxy.js?v=24",
-        "./src/missions.js": "./src/missions.js?v=24",
-        "./src/level3.js": "./src/level3.js?v=24",
-        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=24",
-        "./src/level2.js": "./src/level2.js?v=24",
-        "./src/projection.js": "./src/projection.js?v=24",
-        "./src/spatial-view.js": "./src/spatial-view.js?v=24",
-        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=24",
-        "./src/previews.js": "./src/previews.js?v=24"
+        "./src/loop.js": "./src/loop.js?v=27",
+        "./src/media.js": "./src/media.js?v=27",
+        "./src/share.js": "./src/share.js?v=27",
+        "./src/take-home.js": "./src/take-home.js?v=27",
+        "./src/artwork.js": "./src/artwork.js?v=27",
+        "./src/editor.js": "./src/editor.js?v=27",
+        "./src/collection.js": "./src/collection.js?v=27",
+        "./src/favourite.js": "./src/favourite.js?v=27",
+        "./src/showcase.js": "./src/showcase.js?v=27",
+        "./src/studio.js": "./src/studio.js?v=27",
+        "./src/thumbnail.js": "./src/thumbnail.js?v=27",
+        "./src/catalogue.js": "./src/catalogue.js?v=27",
+        "./src/galaxy.js": "./src/galaxy.js?v=27",
+        "./src/missions.js": "./src/missions.js?v=27",
+        "./src/level3.js": "./src/level3.js?v=27",
+        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=27",
+        "./src/level2.js": "./src/level2.js?v=27",
+        "./src/projection.js": "./src/projection.js?v=27",
+        "./src/spatial-view.js": "./src/spatial-view.js?v=27",
+        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=27",
+        "./src/previews.js": "./src/previews.js?v=27"
       }
     }
   </script>
-  <script type="module" src="./main.js?v=24"></script>
+  <script type="module" src="./main.js?v=27"></script>
 </body>
 </html>

@@ -244,7 +244,7 @@ export function startLevel2(frozen, onSphere, entry) {
     if (drag || rotation || !onSphere) return
     active = false
     cancelAnimationFrame(animationFrame)
-    thirdCatalogue.hidden = section.hidden = true
+    discCatalogue.hidden = thirdCatalogue.hidden = section.hidden = true
     document.querySelector('main').inert = document.querySelector('aside').inert = false
     onSphere()
   }
@@ -651,10 +651,10 @@ export function startLevel2(frozen, onSphere, entry) {
   }
   return function resume() {
     active = true
-    collection.visit(3)
+    collection.visit(third ? 3 : 2)
     document.querySelector('main').inert = document.querySelector('aside').inert = true
-    section.hidden = thirdCatalogue.hidden = false
-    resize()
+    section.hidden = false
+    displayLevel(third)
     last = performance.now()
     frame(last)
   }

@@ -263,7 +263,7 @@ function revisitSphere() {
   clear.disabled = !launch
   const back = document.querySelector('#continue')
   back.hidden = false
-  back.textContent = 'Return to Level 3 →'
+  back.textContent = 'Return to exploring →'
   if (frame !== null) {
     lastTime = performance.now()
     frame = requestAnimationFrame(animate)
@@ -299,7 +299,23 @@ async function enterSpace(direct,entry) {
 const level = new URLSearchParams(location.search).get('level')
 const practice = ['1','1-end','2-end','2','3','3-end'].includes(level)
 startCollection(practice)
-await setupStudio(practice)
+const openTransfer=await setupStudio(practice,async target=>{
+  if (target===1) {
+    if (inSpace) document.querySelector('#backSphere').click()
+    return
+  }
+  if (!inSpace) {
+    if (!resumeSpace && !collection.launch(2) && !collection.launch(3)) {
+      continueLevel()
+      return
+    }
+    // A student entering a new galaxy still sees its introduction.
+    collection.visit(target===3 && collection.launch(3) ? 3 : 2)
+    await enterSpace(true,'resume')
+  }
+  if (target===2 && !document.querySelector('#thirdCatalogue').hidden) document.querySelector('#backDisc').click()
+  if (target===3 && !document.querySelector('#spaceCatalogue').hidden) document.querySelector('#toThird').click()
+})
 view.resize()
 reset()
 setupCatalogue()
@@ -308,7 +324,8 @@ if (saved) {
   launch={x:saved.x,y:saved.y,dx:saved.vx*velocityScale,dy:saved.vy*velocityScale}
   launchStar()
 }
-if (level === '1-end') {
+if (openTransfer) openTransfer()
+else if (level === '1-end') {
   const { x, y, vx, vy } = seedLevel1()
   launch = { x, y, dx: vx*velocityScale, dy: vy*velocityScale }
   view.startTrail(false)
@@ -339,6 +356,9 @@ document.querySelector('#continue').onclick = continueLevel
 function continueLevel() {
   if (drag) return
   if (resumeSpace) return enterSpace(false)
-  if (collection.launch(2)) return enterSpace(true,'resume')
+  if (collection.launch(2)) {
+    collection.visit(2)
+    return enterSpace(true,'resume')
+  }
   showMission('disc', { onContinue: () => enterSpace(false) })
 }

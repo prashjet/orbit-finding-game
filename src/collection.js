@@ -5,7 +5,7 @@ import { triaxial } from './triaxial.js'
 import { clock } from './triaxial-classification.js'
 import { limits, circular } from './spatial-classification.js'
 
-const storageKey = 'orbit-lab.session'
+const sessionKey = 'orbit-lab.session'
 const models = {
   1: { field:sphere, id:'plummer', parameters:{GM:1,b:1}, families:['circular','radial','rosette'] },
   2: { field:disc, id:'miyamoto-nagai', parameters:disc.parameters, families:['tube','box','loop'] },
@@ -57,8 +57,7 @@ export function trajectory(record) {
   return points
 }
 
-// A composition references discoveries by family, so replacing a favourite
-// updates every artwork that uses it. Order does not affect its identity.
+// A selection must contain distinct families in one potential.
 export function artworkKey(records) {
   const first=records[0]
   if (!first || records.some(r=>r.level!==first.level || r.model!==first.model ||
@@ -71,7 +70,7 @@ export function artworkKey(records) {
 }
 
 function empty() {
-  return {version:1, level:1, orbits:{}, styles:{}, launches:{}}
+  return {version:1, level:1, orbits:{}, styles:{}, launches:{}, drafts:{}, works:[], nextId:1}
 }
 
 function decode(raw) {
@@ -90,10 +89,29 @@ function decode(raw) {
   for (const [level,s] of Object.entries(data.launches)) {
     if (!models[level] || !components.every(k=>Number.isFinite(s[k]))) throw new Error('Invalid launch')
   }
+  if (!data.drafts) {
+    // Older Studio versions automatically stored a style for each subset.
+    // Resume the most recently added selection without inventing saved works.
+    data.drafts={}
+    for (const [id,style] of Object.entries(data.styles)) {
+      if (!style?.lines) continue
+      const level=Number(id.split('/')[0])
+      const records=Object.values(data.orbits).filter(r=>r.level===level && Object.hasOwn(style.lines,r.type))
+      if (records.length && artworkKey(records)===id) data.drafts[level]={records,style:{offsetX:0,offsetY:0,...style}}
+    }
+  }
+  data.works ??= []
+  data.nextId ??= 1
+  for (const work of data.works) {
+    artworkKey(work.records)
+    for (const r of work.records) {
+      if (JSON.stringify(r)!==JSON.stringify(orbitRecord(r.level,r.type,r.initial))) throw Error('Incompatible artwork')
+    }
+  }
   return data
 }
 
-export function createCollection(storage) {
+export function createCollection(storage,storageKey=sessionKey) {
   let data=empty(), previous=null, warning=''
   try {
     previous = storage?.getItem(storageKey) ?? null
@@ -134,22 +152,50 @@ export function createCollection(storage) {
       data.styles[key(level,type)]={...settings}
       save()
     },
-    artwork(records) { return data.styles[artworkKey(records)] },
-    saveArtwork(records,settings) {
-      const id=artworkKey(records)
-      if (records.some(r=>api.get(r.level,r.type)!==r)) return
-      data.styles[id]=structuredClone(settings)
+    get works(){ return data.works.slice() },
+    // Drafts follow live favourites. An edit of a saved work uses its frozen launches.
+    draft(level,id) {
+      const draft=data.drafts[id ? 'work'+id : level]
+      if (!draft) return
+      const records=draft.records.map(r=>id ? r : api.get(level,r.type)).filter(Boolean)
+      if (records.length) return {records,style:structuredClone(draft.style)}
+    },
+    saveDraft(records,style,id) {
+      artworkKey(records)
+      data.drafts[id ? 'work'+id : records[0].level]=structuredClone({records,style})
       save()
     },
-    compositions(level) {
-      const mixes=[]
-      for (const id of Object.keys(data.styles)) {
-        if (!id.startsWith(level+'/') || !id.includes('+')) continue
-        const types=id.split('/')[1].split('+')
-        const records=api.entries.filter(r=>r.level===level && types.includes(r.type))
-        if (records.length===types.length && artworkKey(records)===id) mixes.push(records)
+    saveWork(records,style,id) {
+      artworkKey(records)
+      const old=data.works.findIndex(w=>w.id===id)
+      if (id && old<0) throw Error('Artwork missing')
+      const work=structuredClone({id:id ?? data.nextId++,records,style})
+      if (old<0) data.works.push(work)
+      else data.works[old]=work
+      delete data.drafts[id ? 'work'+id : records[0].level]
+      save()
+      return work
+    },
+    duplicate(id) {
+      const old=data.works.find(w=>w.id===id)
+      if (!old) return
+      data.works.push({...structuredClone(old),id:data.nextId++})
+      save()
+    },
+    deleteWork(id) {
+      data.works=data.works.filter(w=>w.id!==id)
+      delete data.drafts['work'+id]
+      save()
+    },
+    // Only called on a fresh isolated session after validating the whole transfer.
+    receive({entries,works}) {
+      if (api.returning || api.entries.length || api.works.length) throw Error('Session in use')
+      for (const r of entries) {
+        data.orbits[key(r.level,r.type)]=r
+        data.launches[r.level] ??= r.initial
       }
-      return mixes
+      for (const w of works) data.works.push({...w,id:data.nextId++})
+      save()
     },
     // Only the latest recognised launch can be explicitly promoted.
     offer(level,type,initial) {
@@ -190,10 +236,10 @@ export function createCollection(storage) {
 }
 
 export let collection=createCollection()
-export function startCollection(sandbox) {
+export function startCollection(sandbox,namespace) {
   let storage
   if (!sandbox) {
     try { storage=globalThis.localStorage } catch { storage={getItem(){throw new Error('Blocked')}} }
   }
-  collection=createCollection(storage)
+  collection=createCollection(storage,namespace ? sessionKey+'.'+namespace : sessionKey)
 }

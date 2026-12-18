@@ -1,12 +1,19 @@
 // One persistent, spherical Plummer cloud. Its projected particles are shared
 // by the original playground, the moving camera and both fixed editors.
+// A repeatable visual sample keeps the galaxy identical on a second device.
+// This generator is only used for shading, never for the orbit calculation.
+let seed=71201
+function sample() {
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  return (seed+.5)/4294967296
+}
 export const particles = []
 for (let i = 0; i < 16000; i++) {
-  const r = 1/Math.sqrt(Math.random()**(-2/3) - 1)
-  const z = r*(2*Math.random() - 1)
+  const r = 1/Math.sqrt(sample()**(-2/3) - 1)
+  const z = r*(2*sample() - 1)
   const R = Math.sqrt(r*r - z*z)
-  const angle = Math.random()*2*Math.PI
-  particles.push({ x: R*Math.cos(angle), y: R*Math.sin(angle), z, size: .5 + Math.random()**4*1.5 })
+  const angle = sample()*2*Math.PI
+  particles.push({ x: R*Math.cos(angle), y: R*Math.sin(angle), z, size: .5 + sample()**4*1.5 })
 }
 
 // Background stars are distant, outside the rotating galaxy.

@@ -1,5 +1,6 @@
 import { collection } from './collection.js'
 import { presets, applyPreset, settingsFor, homeView, artworkPainter, galaxies, nameOf } from './artwork.js'
+import { representatives } from './showcase.js'
 import { examples } from './catalogue.js'
 import { targets } from './spatial-catalogue.js'
 import { targets3 } from './level3.js'
@@ -7,9 +8,14 @@ import { targets3 } from './level3.js'
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
 const wrap=angle=>((angle+180)%360+360)%360-180
 
-export function editArtwork(panel,animation,selection) {
-  const level=selection[0].level
-  const available=collection.entries.filter(r=>r.level===level)
+export function editArtwork(panel,animation,level,work,onSave,onExplore) {
+  const draft=collection.draft(level,work?.id)
+  const saved=draft ?? work
+  const examplesForGalaxy=representatives(level)
+  const available=examplesForGalaxy.map(({type})=>
+    saved?.records.find(r=>r.type===type) ?? work?.records.find(r=>r.type===type) ?? collection.get(level,type)
+  ).filter(Boolean)
+  const selection=saved?.records ?? [available[0]]
   const find=id=>panel.querySelector('#'+id)
   const canvas=find('art')
   const controls=find('tools')
@@ -19,15 +25,15 @@ export function editArtwork(panel,animation,selection) {
   const status=find('artStatus')
   const fields=[]
   let records,style,painter,active
-  let dirty=false
+  let dirty=false, committed=false
   const signal=new AbortController()
   const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:signal.signal})
 
   function save() {
-    if (!dirty) return
+    if (!dirty || committed) return
     dirty=false
-    collection.saveArtwork(records,style)
-    status.textContent=collection.warning || (records.length>1 ? 'Composition saved' : 'Artwork saved')
+    collection.saveDraft(records,style,work?.id)
+    status.textContent=collection.warning || 'Draft kept on this device'
   }
 
   function update() {
@@ -47,7 +53,7 @@ export function editArtwork(panel,animation,selection) {
     for (const input of choices.querySelectorAll('input')) {
       const type=input.value
       input.checked=Object.hasOwn(style.lines,type)
-      input.disabled=input.checked && records.length===1
+      input.disabled=input.dataset.missing==='true' || (input.checked && records.length===1)
       input.parentElement.style.setProperty('--ink',style.lines[type]?.trail ?? '#9893ae')
     }
     for (const {input,key,perOrbit,output} of fields) {
@@ -57,6 +63,8 @@ export function editArtwork(panel,animation,selection) {
       if (output) output.value=key==='length' && value===100 ? 'Full' : input.value
       if (key==='spin') input.disabled=!style.rotate
     }
+    find('sweepNote').textContent=!style.rotate ? 'Fixed view' : style.spin<24 ?
+      'The camera gently swings back and forth.' : 'The camera makes one full turn.'
     find('editLine').value=active
     find('editLine').hidden=records.length===1
     find('artHeading').textContent=records.length===1 ? nameOf(records[0]) : galaxies[level]+' · '+records.length+' orbits'
@@ -69,14 +77,14 @@ export function editArtwork(panel,animation,selection) {
     save()
     const previous=style
     records=next
-    const saved=collection.artwork(records)
-    style=settingsFor(records,saved,previous)
-    if (!saved && previous && records.length>1) dirty=true
+    const initial=previous ? null : saved?.style ?? collection.style(level,records[0].type)
+    style=settingsFor(records,initial,previous)
+    if (previous) dirty=true
     painter=artworkPainter(records,style)
     animation.addPainter(canvas,(node,t)=>painter.draw(node,t))
     if (!style.lines[active]) active=records[0].type
     find('editLine').replaceChildren(...records.map(r=>new Option(nameOf(r),r.type)))
-    status.textContent=collection.warning || 'Changes save automatically'
+    status.textContent=collection.warning || (work ? 'Editing artwork '+work.id+' · Save to update' : 'Draft · Save when ready')
     sync()
     save()
   }
@@ -129,30 +137,39 @@ export function editArtwork(panel,animation,selection) {
   field('cloudTools','halo','Glow','range',[.3,1.6,.05])
   field('viewTools','speed','Playback ×','range',[.25,4,.25])
   field('viewTools','rotate','Auto-rotate','checkbox')
-  field('viewTools','spin','Degrees / s','range',[1,36,1])
+  field('viewTools','spin','Up to ° / s','range',[1,36,1])
   field('viewTools','yaw','Turn °','range',[-180,180,1])
   field('viewTools','tilt','Tilt °','range',[-90,90,1])
   field('viewTools','zoom','Zoom ×','range',[.45,1.1,.01])
+  field('viewTools','offsetX','Left / right','range',[-.45,.45,.01])
+  field('viewTools','offsetY','Up / down','range',[-.45,.45,.01])
   field('layoutTools','background','Background','color')
   field('layoutTools','stars','Star field','checkbox')
   field('layoutTools','caption','Labels','select',['None','Names','Model details'])
 
   choices.replaceChildren()
-  for (const record of available) {
+  for (const record of examplesForGalaxy) {
     const label=document.createElement('label')
     const input=document.createElement('input')
     input.type='checkbox'
     input.value=record.type
+    const missing=!available.some(r=>r.type===record.type)
+    input.dataset.missing=String(missing)
+    label.classList.toggle('missing',missing)
     input.onchange=()=>{
       const types=[...choices.querySelectorAll(':checked')].map(el=>el.value)
       if (types.length) select(available.filter(r=>types.includes(r.type)))
     }
-    label.append(input,nameOf(record))
+    label.append(input,missing ? 'Still to discover' : nameOf(record))
+    const icon=document.createElement('canvas')
+    label.prepend(icon)
+    const preview=available.find(r=>r.type===record.type) ?? record
+    animation.add(icon,[preview])
     choices.append(label)
   }
   find('membersNote').textContent=available.length===1
     ? 'Discover another orbit here to combine paths.'
-    : 'Choose more than one to save a separate composition.'
+    : 'Choose one or more paths to combine.'
   find('galaxyName').textContent=galaxies[level]
   looks.replaceChildren()
   for (const [name,preset] of Object.entries(presets)) {
@@ -185,6 +202,12 @@ export function editArtwork(panel,animation,selection) {
   }
   for (const group of controls.querySelectorAll('details')) group.open=false
   controls.scrollTop=0
+  find('exploreMore').onclick=onExplore
+  find('saveWork').onclick=()=>{
+    const result=collection.saveWork(records,style,work?.id)
+    committed=true
+    onSave(result)
+  }
   select(selection)
 
   // One finger turns the camera. Two fingers change framing only.
@@ -234,5 +257,6 @@ export function editArtwork(panel,animation,selection) {
     save()
     signal.abort()
     animation.remove(canvas)
+    for (const icon of choices.querySelectorAll("canvas")) animation.remove(icon)
   }
 }

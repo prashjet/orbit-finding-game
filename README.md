@@ -18,8 +18,7 @@ Use the base URL for a student session. Each mission previews the three
 paths to match. Select **Your mission** to review them during play.
 **Orbit Studio** at the bottom of the mission panel opens an animated
 collection of the student's own paths from any level. Closing it resumes
-play. Select a thumbnail for a large preview and its explanation. Use
-**All discoveries** or Escape to return. The first successful launch for each family is saved automatically.
+play. The first successful launch for each family is saved automatically.
 Try a different launch of that family and choose **Replace with current orbit**
 on its card to keep the new example. A new launch cancels the offer.
 The two box families are separate. Replacing a favourite preserves its
@@ -38,8 +37,8 @@ isolated from the student session. Seeded examples never enter Studio.
 
 The version 1 `orbit-lab.session` localStorage record stores model IDs,
 parameters, six initial coordinates, fixed timestep, step count and sample
-stride. Paths are reconstructed locally and cached in memory. Styles are
-keyed separately by level and family. Incompatible saves are left untouched
+stride. Paths are reconstructed locally and cached in memory. Drafts and snapshot artwork are
+stored separately from the family records. Incompatible saves are left untouched
 until a confirmed reset.
 
 After the third Level 3 discovery, the conclusion compares the three
@@ -56,15 +55,112 @@ Use **Pause motion** or **Play motion** to override it. Paths are cached.
 The moving star fades at the ends of the sampled interval and replays
 without a spurious segment joining the endpoints.
 
-Select a discovery in Studio to edit its artwork. Add other discoveries
-from the same galaxy to share one camera and scale. Each combination
-remembers its own framing, palette, playback and individual trail and
-star settings. Replacing a favourite updates every composition using it.
-The artwork controls affect playback only. They leave the simulation intact.
+## Take it home
 
-QR sharing and export are pending. The planned take-home
-GIF will combine one or more student-selected trajectories from a single
-galaxy with a shared camera and scale.
+**My discoveries** groups the nine core paths by galaxy. Grey examples are
+targets to try. Find a single orbit to use every tool in **Design artwork**.
+Choose more paths from that galaxy to combine them. **Explore Level** returns
+to the corresponding playground, with the usual introduction for a newly
+unlocked galaxy. Earlier progress requirements still apply.
+
+Unfinished designs stay local. There is one draft per galaxy and one per
+saved piece being edited. **Save and take home** takes an
+independent snapshot of the launches, model, integration details and display
+settings. Opening or leaving a draft never creates a piece in **My Artwork**.
+Changing a favourite updates a new design's materials. Saved pieces keep the
+original paths. Edit a piece to update it on the next explicit save, or
+duplicate it first. Deleting a piece leaves discoveries alone.
+
+### A five-minute visit
+
+1. Choose a galaxy and **Design artwork**. Try a colour palette and tick
+   the shapes you like. Drag the picture to turn it.
+2. Choose Portrait, Square or Landscape and press **Save and take home**. The desktop shows a preview and a code immediately.
+   **My Artwork → Take home** retrieves the code for any saved piece.
+3. Scan the code. Your phone opens just the artwork. Bookmark it while
+   the site is available. You can also use **Copy link instead**.
+4. Choose **Save video** or **Save image**. Both keep your chosen framing.
+   Leave the page open during preparation. You can cancel at any time.
+
+### Links, privacy and capacity
+
+On a public HTTPS deployment the base is the page's origin plus pathname,
+including a GitHub Pages project subdirectory. To point a development server
+at an already deployed copy, set `publicBase` in `src/share.js`. It defaults
+to empty. Unconfigured localhost previews disable cross-device sharing.
+The receiving device needs network access to the site. No account or media
+upload is involved. A temporary LAN link works only while that computer is
+serving the game at the same address on a reachable network.
+
+The code links to `art.html`. The versioned fragment contains only the
+selected launch coordinates and changed display settings for that one
+piece. No trajectory arrays, media files, unrelated discoveries or other
+artwork are included. Deflated JSON is base64url encoded. Anyone with
+the URL can view this copy. The URL keeps the snapshot as it was shared.
+Saving further edits creates an updated link. The version fixes potentials,
+integrator, sample schedules, family order and rendering defaults. Bump
+it before changing those conventions. The viewer needs a modern browser
+with DecompressionStream but no local storage or Web Crypto.
+
+Codes use error correction M and a four-module quiet zone. Studio limits
+QRs to 1,100 URL characters. Longer designs can be copied as links up
+to 5,800 compressed bytes. Old collection links remain readable. The
+student interface no longer creates collection links or transfers files.
+
+### Animated and still artwork
+
+| Composition | H.264 MP4 | PNG |
+| --- | --- | --- |
+| Portrait | 1080 × 1920 | 2160 × 3840 |
+| Square | 1080 × 1080 | 2160 × 2160 |
+| Landscape | 1920 × 1080 | 3840 × 2160 |
+
+The preview and exporter use the same painter and loop plan. PNG uses frame
+zero. Open trails fade over 8% of their 3D arc length at each end. A return
+close in both position and velocity can keep a closed trail bright. Stars
+follow the integrated samples. Near a whole number of periods, playback
+speed can adjust by up to 10% to synchronise. Other stars fade individually
+around their restarts. No segment joins unrelated endpoints.
+
+The default loop lasts 10 seconds (8–15 seconds for period matching or
+a full turn). Below 24 degrees per second the camera sweeps smoothly back
+and forth. Faster cameras complete one revolution. Players decide whether
+to repeat the MP4.
+
+On supported secure origins, [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder)
+encodes 30 frames per second with explicit timestamps, excluding the repeated
+endpoint. Target rates are 9 Mbit/s for square and 14 Mbit/s otherwise.
+The encoder queue is bounded. The compressed file remains in memory.
+On plain LAN HTTP or when encoding is unavailable, MediaRecorder samples
+the same timeline in real time. Busy devices can drop frames or vary the
+duration. GIF is the last fallback at 12 fps with a 432-pixel short side
+and fewer colours. Messaging services may compress video again. Keep the
+original download for best quality.
+
+### Testing a phone on Wi-Fi
+
+From the project directory, run `python3 checks/lan.py 192.168.1.5/24`,
+substituting your Mac's current IPv4 address and network prefix. The
+temporary server binds all IPv4 interfaces on port 8767 and accepts only
+loopback and the selected subnet. For a routed phone on a different subnet,
+add `--phone` and that phone's IPv4 address. Use a trusted network. Stop
+with Ctrl+C afterwards. No LAN address is included in the deployed files.
+
+Open the printed network test on the Mac and scan it. A successful request
+from the phone prints **Other device**. If the short URL fails too, check
+the phone's Wi-Fi and IPv4 details, the Mac firewall, and whether the network
+allows connections between clients. A Mac connecting to its own address
+does not verify phone reachability. Test the actual Studio QR once the
+short URL works. HTTP previews may offer downloads instead of native sharing.
+
+### Studio checks
+
+Open `checks/preview.html?orbits=1` or `checks/preview.html?orbits=9` on
+the local server to open an isolated example collection. It stays in the
+tab and resets on refresh. Open `checks/studio.html` to run a browser test
+of phone and desktop layouts, navigation, selection, drafts, saving and
+video and image generation. It uses temporary libraries and no testing packages.
+Run `node --test` for transfer, validation, storage and rendering tests.
 
 ## Level 1 · Spherical Galaxy
 
@@ -447,6 +543,10 @@ orientation only. It is not a calculated density map.
 - `src/collection.js` manages saved launches, reconstruction and persistence.
 - `src/editor.js` manages artwork controls and `src/artwork.js` paints the frames.
 - `src/showcase.js` animates the landing page, gallery and conclusion.
+- `src/share.js` validates and reconstructs versioned transfers.
+- `src/take-home.js` shows the QR. `art.html`, `art.css` and `src/phone.js` provide the phone viewer.
+- `src/media.js` and `src/gif-worker.js` generate the downloads.
+- `vendor/` contains the local QR and GIF encoders with licensing details.
 - `src/studio.js` and `src/favourite.js` show the collection and replacement controls.
 - `src/catalogue.js` generates miniature orbits, hints and discovery feedback.
 - `src/classification.js` computes circularity and classifies launches.

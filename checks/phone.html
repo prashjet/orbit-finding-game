@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Studio connectivity check</title>
+<style>
+  body{background:#100d29;color:white;text-align:center;padding:6vh 5vw;font-family:system-ui}
+  canvas{width:min(70vw,410px);image-rendering:pixelated}
+  p{color:#d8ceff}
+</style>
+<h1>Orbit Studio</h1>
+<p>Scan this code with your phone on the same Wi-Fi.</p>
+<canvas hidden></canvas>
+<script type="module">
+const msg=document.querySelector('p')
+if (location.search) {
+  msg.textContent='Connected! Your phone can reach this computer.'
+} else {
+  const {qrMatrix}=await import('../src/share.js')
+  const m=await qrMatrix(location.href+'?phone')
+  const c=document.querySelector('canvas'),g=c.getContext('2d')
+  c.hidden=false
+  c.width=c.height=(m.length+8)*10
+  g.fillStyle='white'
+  g.fillRect(0,0,c.width,c.height)
+  g.fillStyle='black'
+  m.forEach((row,y)=>row.forEach((v,x)=>{if(v) g.fillRect((x+4)*10,(y+4)*10,10,10)}))
+}
+</script>
+</html>

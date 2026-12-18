@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Studio preview</title>
+<style>body{background:#121127;color:#fff;font:16px system-ui}</style>
+<p>Preparing an isolated example collection…</p>
+<script type="module">
+import { representatives } from '../src/showcase.js'
+import { settingsFor } from '../src/artwork.js'
+import { fragment,pack } from '../src/share.js'
+const one=new URLSearchParams(location.search).get('orbits')==='1'
+const records=one ? [representatives(1)[2]] : [1,2,3].flatMap(representatives)
+const sample=new URLSearchParams(location.search).has('piece')
+const paths=[representatives(2)[0],representatives(2)[2]]
+const works=sample ? [{records:paths,style:settingsFor(paths)}] : []
+location.replace('../?preview'+(sample?'&art':'')+await fragment(pack(records,works)))
+</script>
+</html>

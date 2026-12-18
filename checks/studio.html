@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Orbit Studio browser checks</title>
+<style>body{background:#121127;color:#fff;font:16px system-ui}iframe{border:0}</style>
+<h1>Orbit Studio browser checks</h1>
+<p role="status">Starting…</p>
+<iframe title="Test game"></iframe>
+<script type="module">
+import { createCollection } from '../src/collection.js'
+import { representatives } from '../src/showcase.js'
+import { artworkLink } from '../src/take-home.js'
+import { pack, unpack } from '../src/share.js'
+
+const frame=document.querySelector('iframe')
+const result=document.querySelector('p')
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const el=selector=>frame.contentDocument.querySelector(selector)
+function check(ok,message) {
+  if (!ok) throw Error(message)
+}
+async function waitFor(selector) {
+  for (let i=0;i<400;i++) {
+    if (el(selector)) return el(selector)
+    await sleep(100)
+  }
+  throw Error('Timed out waiting for '+selector+' '+(el('#result')?.textContent ?? ''))
+}
+async function run(width,height,count) {
+  frame.width=width
+  frame.height=height
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('')
+  const key='orbit-lab.session.'+id
+  const entries=[1,2,3].flatMap(representatives).slice(0,count)
+  createCollection(localStorage,key).receive(unpack(pack(entries,[])))
+  try {
+    frame.src='../?import='+id+'#library='+id
+    const row=count===1 ? 1 : 2
+    const design='.galaxyRow:nth-child('+row+') .primary'
+    const click=selector=>el(selector).click()
+    const fits=()=>check(el('#studio').scrollWidth<=el('#studio').clientWidth+1,'Horizontal overflow')
+    await waitFor(design)
+    const all=selector=>frame.contentDocument.querySelectorAll(selector)
+    check(all('.galaxyRow figure').length===9,'Missing families')
+    check(all('figure.missing').length===9-count,'Incorrect selection')
+    fits()
+    click(design)
+    check(all('#members .missing input:disabled').length===(count===1 ? 2 : 0),'Missing path selectable')
+    if (count===9) click('#members input[value=loop]')
+    click('#looks button:nth-child(2)')
+    fits()
+    click('#exploreMore')
+    await waitFor(row===1?'main + aside .studioLink':'#spaceCatalogue:not([hidden])')
+    await sleep(150)
+    click(row===1?'main + aside .studioLink':'#spaceCatalogue .studioLink')
+    click('#artworks')
+    check(!el('.works article'),'Draft was saved as artwork')
+    click('#discoveries')
+    click(design)
+    check(el('#looks button:nth-child(2)').ariaPressed==='true','Lost draft')
+    check(all('#members input:checked').length===(row===1 ? 1 : 2),'Lost paths')
+    click('#saveWork')
+    fits()
+    check(!el('#takeHome select') && !el('#transfer'),'Desktop shows export controls')
+    click('#backToStudio')
+    check(all('.works article').length===1,'Incorrect saved count')
+    click('.works .primary')
+    check(el('#outputArt'),'Missing artwork preview')
+    const work=createCollection(localStorage,key).works[0]
+    const loaded=new Promise(resolve=>frame.onload=resolve)
+    frame.src=await artworkLink(work,new URL('../',location.href))
+    await loaded
+    await waitFor('#piece:not([hidden])')
+    check(!el('select') && !el('#studio'),'Phone page shows editor controls')
+    check(all('[data-save]').length===2,'Missing save option')
+    for (const kind of ['video','png']) {
+      click('[data-save='+kind+']')
+      const a=await waitFor('#save:not([hidden])')
+      const blob=await (await fetch(a.href)).blob()
+      check(blob.size>1000,'Empty export')
+      if (kind==='video') {
+        check(['video/mp4','image/gif'].includes(blob.type),'Invalid animation')
+      } else {
+        const image=await createImageBitmap(blob)
+        check(image.width===2160 && image.height===2160,'Image dimensions')
+        image.close()
+      }
+      click('#back')
+    }
+  } finally {
+    frame.src='about:blank'
+    await sleep(100)
+    localStorage.removeItem(key)
+  }
+}
+try {
+  for(const [width,height,count] of [[390,844,1],[1280,780,9]]) {
+    result.textContent='Testing '+count+' discoveries at '+width+' px…'
+    await run(width,height,count)
+  }
+  result.textContent='Passed · mobile and desktop, navigation, drafts, saved works, video and image'
+} catch(error) {
+  result.textContent='Failed · '+error.message
+  throw error
+}
+</script>
+</html>

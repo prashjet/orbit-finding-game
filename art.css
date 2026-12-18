@@ -1,0 +1,40 @@
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body {
+  margin:0; color:#faf9ff; background:radial-gradient(ellipse at 50% 12%,#252043,#09091b 65%);
+  min-height:100svh; font:16px system-ui,sans-serif;
+}
+main { max-width:570px; padding:14px 18px max(24px,env(safe-area-inset-bottom)); margin:auto; }
+header,h1,button,a { display:flex; align-items:center; gap:12px; }
+header { justify-content:space-between; margin-bottom:16px; }
+h1 { font-size:19px; margin:0; letter-spacing:-.7px; gap:7px; }
+svg { width:32px; height:32px; }
+button,a { font:600 16px system-ui,sans-serif; cursor:pointer; padding:15px; color:inherit; border:1px solid #b9b1ff40; border-radius:17px; background:#1b1935; text-decoration:none; }
+button:focus-visible,a:focus-visible { outline:2px solid #ffdc92; }
+.frame { container-type:size; height:clamp(235px,56svh,610px); display:grid; place-items:center; background:#07081a; border-radius:24px; overflow:hidden; }
+canvas { width:min(100cqw,100cqh); aspect-ratio:1; }
+canvas[data-format=Landscape] { width:min(100cqw,177.777cqh); aspect-ratio:16/9; }
+canvas[data-format=Portrait] { width:min(100cqw,56.25cqh); aspect-ratio:9/16; }
+.frame:has([data-format=Portrait]) { height:60svh; }
+#choices,#prepare { padding-top:12px; }
+#choices p { text-align:center; }
+h2 { font-size:23px; margin:22px 0 16px; letter-spacing:-.65px; }
+p { color:#c7c4e3; font-size:14px; line-height:1.45; }
+#motion,#back { font-size:13px; font-weight:500; color:#dad5f9; padding:9px 12px; border-radius:22px; background:transparent; }
+#choices button, #save { width:100%; margin-top:10px; }
+#choices button::after { content:'→'; margin-left:auto; }
+#choices svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; }
+button[data-save=video],#save { background:#ffda80; color:#201635; }
+#save { justify-content:center; }
+progress { width:100%; accent-color:#ffda80; }
+#back { margin:12px auto; }
+@media (min-width:800px) {
+  main { max-width:1050px; padding:5vh 28px; }
+  #piece { display:grid; grid-template-columns:1.5fr 1fr; gap:40px; align-items:center; }
+  .frame { height:75svh; }
+}
+@media (max-height:730px) and (max-width:799px) {
+  .frame { height:49svh; }
+  #choices button,#save { padding:11px; }
+  h2 { margin:12px 0; }
+}

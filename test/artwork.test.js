@@ -27,27 +27,30 @@ test('incompatible potentials and duplicate families never share one scene',()=>
   assert.equal(artworkKey([a,b]),artworkKey([b,a]))
 })
 
-test('composition settings survive refresh and reference the latest launch independently of solo art',()=>{
+test('drafts follow favourite replacements but saved copies retain their own launches and styles',()=>{
   let raw=null
   const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value}}
   const c=createCollection(storage)
   const records=representatives(2).map(r=>c.offer(2,r.type,r.initial).record)
-  const solo=settingsFor([records[0]])
-  solo.format='Portrait'
-  c.saveArtwork([records[0]],solo)
   const mix=settingsFor(records)
   mix.lines.loop.trail='#abcdef'
   mix.format='Landscape'
-  c.saveArtwork(records,mix)
+  c.saveDraft(records,mix)
+  assert.equal(c.works.length,0)
+  const original=c.saveWork(records,mix)
+  c.duplicate(original.id)
   mix.format='Square'
-  const updated=c.offer(2,'loop',{...records[2].initial,x:.74}).replace()
-  assert.equal(c.compositions(2)[0][2],updated)
+  c.saveDraft(records,mix)
+  c.offer(2,'loop',{...records[2].initial,x:.74}).replace()
   const restored=createCollection(storage)
-  const [group]=restored.compositions(2)
-  assert.equal(group[2].initial.x,.74)
-  assert.equal(restored.artwork(group).lines.loop.trail,'#abcdef')
-  assert.equal(restored.artwork(group).format,'Landscape')
-  assert.equal(restored.artwork([group[0]]).format,'Portrait')
+  assert.equal(restored.draft(2).records[2].initial.x,.74)
+  assert.deepEqual(restored.works[0],original)
+  assert.equal(restored.works[0].style.format,'Landscape')
+  assert.equal(restored.works.length,2)
+  restored.saveWork(records,mix,original.id)
+  assert.equal(restored.works[1].style.format,'Landscape')
+  restored.deleteWork(original.id)
+  assert.equal(createCollection(storage).works.length,1)
   assert.equal(restored.entries.length,3)
 })
 
@@ -67,12 +70,12 @@ test('all views fit their stars in the frame and draw only requested annotations
         arc(x,y,r){heads.push([x+center[0],y+center[1],r])},
         fillText(text){labels.push(text)}
       },{get:(g,k)=>g[k]??(()=>{})})
-      paintArtwork(g,w,h,scene,records,style,0,0)
+      paintArtwork(g,w,h,scene,records,style,0)
       assert.equal(labels.length,0)
       style.caption='Model details'
       for (let angle=0;angle<360;angle+=45) {
         style.tilt=angle/2-90
-        paintArtwork(g,w,h,scene,records,style,angle/20,angle)
+        paintArtwork(g,w,h,scene,records,style,angle/20)
       }
       assert.ok(labels.some(label=>label.includes('GM')))
       assert.ok(heads.length>0)

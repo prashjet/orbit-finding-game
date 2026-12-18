@@ -52,7 +52,7 @@ export function sampleOrbit(orbit,time) {
     point:{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f}}
 }
 
-function cloud(g,level,project,size) {
+export function cloud(g,level,project,size) {
   const thickness=level===1 ? 1 : parameters.b/(parameters.a+parameters.b)
   const amount=level===3 ? 1 : 0
   const axisY=visualAxisY(amount)
