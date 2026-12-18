@@ -76,6 +76,7 @@ async function run(width,height,count) {
     for (const kind of ['video','png']) {
       click('[data-save='+kind+']')
       const a=await waitFor('#save:not([hidden])')
+      check(a.download && !a.onclick && a.textContent.startsWith('Download'),'Expected a direct download')
       const blob=await (await fetch(a.href)).blob()
       check(blob.size>1000,'Empty export')
       if (kind==='video') {

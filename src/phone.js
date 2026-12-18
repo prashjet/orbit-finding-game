@@ -9,29 +9,14 @@ const progress=document.querySelector('progress')
 const save=find('save')
 const status=find('status')
 
-// File sharing needs a fresh gesture on most phones. Keep a real download
-// link for browsers without file sharing and for a rejected share request.
+// Keep the link visible if the browser requires a fresh tap after encoding.
 function offer(blob) {
-  const file=new File([blob],'Orbit Studio.'+blob.type.split('/')[1],{type:blob.type})
-  const native=navigator.canShare?.({files:[file]}) && navigator.share
   save.href=URL.createObjectURL(blob)
-  save.download=file.name
+  save.download='Orbit Studio.'+blob.type.split('/')[1]
+  save.textContent=blob.type==='image/png' ? 'Download image' : 'Download video'
   save.hidden=false
-  save.textContent=native ? 'Share or save' : 'Save to device'
-  save.onclick=native ? async event=>{
-    event.preventDefault()
-    try { await navigator.share({files:[file]}) }
-    catch(error) {
-      if (error.name==='AbortError') return
-      save.onclick=null
-      save.textContent='Save to device'
-      status.textContent='Sharing isn’t available here. Save a copy instead.'
-    }
-  } : null
-  if (!native) {
-    save.click()
-    status.textContent='If your download didn’t start, tap below.'
-  }
+  save.click()
+  status.textContent='If your download didn’t start, tap below.'
 }
 
 function show(work) {
@@ -59,7 +44,6 @@ function show(work) {
     try {
       const blob=await makeMedia(work,kind,signal,value=>{progress.value=value})
       if (signal.aborted) return
-      status.textContent='Your artwork is ready.'
       offer(blob)
     } catch {
       if (!signal.aborted) status.textContent='Couldn’t save this time. Try again or open this link in another browser.'
@@ -79,7 +63,6 @@ function show(work) {
     job?.abort()
     if (save.href) URL.revokeObjectURL(save.href)
     save.removeAttribute('href')
-    save.onclick=null
     save.hidden=true
     find('prepare').hidden=true
     find('choices').hidden=find('motion').hidden=false
