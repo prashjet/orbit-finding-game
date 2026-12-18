@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orbit Lab · Stellar orbits</title>
-  <link rel="stylesheet" href="./style.css?v=19">
+  <link rel="stylesheet" href="./style.css?v=20">
+  <link rel="stylesheet" href="./studio.css?v=20">
 </head>
 <body>
   <main>
@@ -73,10 +74,40 @@
     <p id="galleryCount"></p>
     <div id="collection"></div>
     <section id="focusOrbit" hidden>
-      <button id="allOrbits">← All discoveries</button>
-      <canvas aria-hidden="true"></canvas>
-      <h3></h3>
-      <p></p>
+      <div class="artTop">
+        <button id="allOrbits">← All discoveries</button>
+        <span id="artStatus" role="status"></span>
+      </div>
+      <div id="workbench">
+        <div class="artLeft">
+          <div class="artFrame">
+            <canvas id="art" tabindex="0" aria-label="Artwork. Drag or use arrow keys to rotate. Pinch to zoom."></canvas>
+          </div>
+          <div class="artBottom">
+            <div id="formats" role="group" aria-label="Artwork shape">
+              <button>Portrait</button><button>Square</button><button>Landscape</button>
+            </div>
+            <button id="homeView">Reset view</button>
+          </div>
+          <h3 id="artHeading"></h3>
+          <p id="artNote"></p>
+        </div>
+        <div id="tools">
+          <h3>Choose a look</h3>
+          <div id="looks"></div>
+          <h3 id="galaxyName"></h3>
+          <div id="members" role="group" aria-labelledby="galaxyName"></div>
+          <p id="membersNote"></p>
+          <details>
+            <summary>Orbit and star</summary>
+            <select id="editLine" aria-label="Orbit to customise"></select>
+            <div id="lineTools"></div>
+          </details>
+          <details><summary>Galaxy</summary><div id="cloudTools"></div></details>
+          <details><summary>Camera and speed</summary><div id="viewTools"></div></details>
+          <details><summary>Background and labels</summary><div id="layoutTools"></div></details>
+        </div>
+      </div>
     </section>
     <footer><span id="storageStatus"></span><button class="fresh">Start new session</button></footer>
   </dialog>
@@ -114,21 +145,25 @@
   <script type="importmap">
     {
       "imports": {
-        "./src/showcase.js": "./src/showcase.js?v=19",
-        "./src/studio.js": "./src/studio.js?v=19",
-        "./src/catalogue.js": "./src/catalogue.js?v=19",
-        "./src/galaxy.js": "./src/galaxy.js?v=19",
-        "./src/missions.js": "./src/missions.js?v=19",
-        "./src/level3.js": "./src/level3.js?v=19",
-        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=19",
-        "./src/level2.js": "./src/level2.js?v=19",
-        "./src/projection.js": "./src/projection.js?v=19",
-        "./src/spatial-view.js": "./src/spatial-view.js?v=19",
-        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=19",
-        "./src/previews.js": "./src/previews.js?v=19"
+        "./src/artwork.js": "./src/artwork.js?v=20",
+        "./src/editor.js": "./src/editor.js?v=20",
+        "./src/collection.js": "./src/collection.js?v=20",
+        "./src/favourite.js": "./src/favourite.js?v=20",
+        "./src/showcase.js": "./src/showcase.js?v=20",
+        "./src/studio.js": "./src/studio.js?v=20",
+        "./src/catalogue.js": "./src/catalogue.js?v=20",
+        "./src/galaxy.js": "./src/galaxy.js?v=20",
+        "./src/missions.js": "./src/missions.js?v=20",
+        "./src/level3.js": "./src/level3.js?v=20",
+        "./src/triaxial-classification.js": "./src/triaxial-classification.js?v=20",
+        "./src/level2.js": "./src/level2.js?v=20",
+        "./src/projection.js": "./src/projection.js?v=20",
+        "./src/spatial-view.js": "./src/spatial-view.js?v=20",
+        "./src/spatial-catalogue.js": "./src/spatial-catalogue.js?v=20",
+        "./src/previews.js": "./src/previews.js?v=20"
       }
     }
   </script>
-  <script type="module" src="./main.js?v=19"></script>
+  <script type="module" src="./main.js?v=20"></script>
 </body>
 </html>

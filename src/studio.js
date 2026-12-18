@@ -1,10 +1,7 @@
-import { collection } from './collection.js'
-import { examples } from './catalogue.js'
+import { collection, artworkKey } from './collection.js'
 import { player } from './showcase.js'
-import { targets } from './spatial-catalogue.js'
-import { targets3 } from './level3.js'
-
-const galaxies=['','Spherical Galaxy','Flattened Galaxy','Triaxial Galaxy']
+import { settingsFor, artworkPainter, galaxies, nameOf } from './artwork.js'
+import { editArtwork } from './editor.js'
 
 function openGallery(panel) {
   const list=panel.querySelector('#collection')
@@ -13,19 +10,63 @@ function openGallery(panel) {
   const back=panel.querySelector('#allOrbits')
   const motion=panel.querySelector('#studioMotion')
   const animation=player(motion)
-  let selected
-  let scroll=0
-  list.replaceChildren()
+  let closeEditor
+  let scroll=0, selectedId
+  panel.classList.remove('editing')
   detail.hidden=true
   list.hidden=count.hidden=false
   count.textContent=collection.entries.length
-    ? 'Your discoveries · '+collection.entries.length+' of 9'
+    ? 'Your discoveries · '+collection.entries.length+' of 9 · Select a path to create artwork'
     : 'Your first discovery will appear here. Try matching a path on a discovery card.'
+
+  function addCard(records) {
+    const item=document.createElement('button')
+    const canvas=document.createElement('canvas')
+    canvas.setAttribute('aria-hidden','true')
+    const caption=document.createElement('span')
+    const mix=records.length>1
+    caption.textContent=mix ? records.map(r=>nameOf(r).replace(/ orbit$/,'')).join(' + ') : nameOf(records[0])
+    item.dataset.artwork=artworkKey(records)
+    item.classList.toggle('mix',mix)
+    item.append(canvas,caption)
+    list.append(item)
+    const style=settingsFor(records,collection.artwork(records))
+    const preview=artworkPainter(records,style)
+    animation.addPainter(canvas,(node,t)=>preview.draw(node,t))
+    item.onclick=()=>{
+      selectedId=item.dataset.artwork
+      scroll=panel.scrollTop
+      list.hidden=count.hidden=true
+      detail.hidden=false
+      panel.classList.add('editing')
+      closeEditor=editArtwork(panel,animation,records)
+      panel.scrollTop=0
+      back.focus({preventScroll:true})
+    }
+  }
+
+  function renderGallery() {
+    for (const canvas of list.querySelectorAll('canvas')) animation.remove(canvas)
+    list.replaceChildren()
+    for (const level of [1,2,3]) {
+      const records=collection.entries.filter(r=>r.level===level)
+      if (!records.length) continue
+      const heading=document.createElement('h3')
+      heading.textContent=galaxies[level]
+      list.append(heading)
+      for (const record of records) addCard([record])
+      for (const mix of collection.compositions(level)) addCard(mix)
+    }
+  }
   function showAll() {
+    closeEditor()
+    closeEditor=null
+    panel.classList.remove('editing')
     detail.hidden=true
     list.hidden=count.hidden=false
+    renderGallery()
     panel.scrollTop=scroll
-    selected.focus({preventScroll:true})
+    list.querySelector('[data-artwork="'+selectedId+'"]').focus({preventScroll:true})
   }
   back.onclick=showAll
   panel.oncancel=event=>{
@@ -33,40 +74,13 @@ function openGallery(panel) {
     event.preventDefault()
     showAll()
   }
-  for (const level of [1,2,3]) {
-    const records=collection.entries.filter(r=>r.level===level)
-    if (!records.length) continue
-    const heading=document.createElement('h3')
-    heading.textContent=galaxies[level]
-    list.append(heading)
-    for (const record of records) {
-      const item=document.createElement('button')
-      const canvas=document.createElement('canvas')
-      canvas.setAttribute('aria-hidden','true')
-      const caption=document.createElement('span')
-      const type=record.type
-      const family=[null,examples,targets,targets3][level][type]
-      const name=family.name ?? type[0].toUpperCase()+type.slice(1)+' orbit'
-      caption.textContent=name
-      item.append(canvas,caption)
-      list.append(item)
-      animation.add(canvas,[record])
-      item.onclick=()=>{
-        selected=item
-        scroll=panel.scrollTop
-        list.hidden=count.hidden=true
-        detail.hidden=false
-        detail.querySelector('h3').textContent=name+' · '+galaxies[level]
-        detail.querySelector('p').textContent=family.explanation
-        animation.add(detail.querySelector('canvas'),[record])
-        panel.scrollTop=0
-        back.focus({preventScroll:true})
-      }
-    }
-  }
   motion.hidden=!collection.entries.length
-  panel.onclose=()=>animation.stop()
+  panel.onclose=()=>{
+    closeEditor?.()
+    animation.stop()
+  }
   panel.showModal()
+  renderGallery()
   panel.scrollTop=0
 }
 

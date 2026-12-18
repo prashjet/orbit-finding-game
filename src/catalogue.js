@@ -87,7 +87,7 @@ export function discover(type, initial, demonstration=false) {
     hint.textContent = name(type) + ' · Adjust the ring or arrow to try another orbit'
     if (replace) offerReplacement(card,replace,saved=>{
       paintSaved(saved)
-      hint.textContent = name(type) + ' updated in Orbit Studio.'
+      hint.textContent = name(type) + ' updated in Orbit Studio.' + (collection.compositions(saved.level).some(m=>m.includes(saved)) ? ' Your compositions now use this orbit too.' : '')
     })
   }
 }

@@ -116,7 +116,7 @@ export function createSpatialCatalogue(message, onComplete, previews, third=fals
     } else if (replace) {
       offerReplacement(buttons[type],replace,saved=>{
         paint(saved)
-        message(families[type].name+' updated in Orbit Studio.')
+        message(families[type].name+' updated in Orbit Studio.' + (collection.compositions(saved.level).some(m=>m.includes(saved)) ? ' Your compositions now use this orbit too.' : ''))
       })
     }
   }

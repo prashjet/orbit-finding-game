@@ -1,0 +1,112 @@
+/* The frame is the only part of the editor that becomes artwork. */
+#studio.editing {
+  width:min(1220px,96vw);
+  height:min(890px,95dvh);
+  max-height:95dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding-bottom:18px;
+}
+#studio.editing footer { display:none; }
+.editing .studioBar { padding-bottom:8px; }
+#focusOrbit { min-height:0; flex:1; display:flex; flex-direction:column; }
+.artTop,.artBottom { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.artTop { padding:0 0 12px; }
+#artStatus { font-size:12px; color:#b6cfde; text-align:right; }
+#workbench {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(290px,32%,370px);
+  gap:clamp(16px,2.4vw,36px); flex:1; min-height:0;
+}
+.artLeft { display:flex; flex-direction:column; min-height:0; }
+.artFrame {
+  flex:1; min-height:0; display:grid; place-items:center;
+  container-type:size; background:#06071677; border:1px solid #d5c9ff1a;
+  border-radius:18px; overflow:hidden;
+}
+#focusOrbit #art {
+  width:min(100cqw,100cqh); height:min(100cqw,100cqh);
+  touch-action:none; cursor:grab; box-shadow:0 0 28px #0005;
+}
+#focusOrbit #art[data-format=Landscape] { width:min(100cqw,177.778cqh); height:min(56.25cqw,100cqh); }
+#focusOrbit #art[data-format=Portrait] { width:min(100cqw,56.25cqh); height:min(177.778cqw,100cqh); }
+#art:active { cursor:grabbing; }
+#studio :focus-visible { outline:2px solid #ffda80; outline-offset:2px; }
+#studio #art:focus-visible { outline-offset:-3px; }
+.artBottom { margin:12px 0 0; }
+#formats { display:flex; gap:2px; background:#09091fa8; border-radius:18px; padding:3px; }
+#formats button,#homeView {
+  font-size:12px; border:0; color:#c9c4e7; background:none; padding:8px 12px; margin:0;
+}
+#formats button[aria-pressed=true] { color:#fff; background:#4d4379; }
+#formats button:hover,#homeView:hover { background:#433c5f; }
+#focusOrbit #artHeading { font-size:17px; margin:12px 0 4px; }
+#focusOrbit #artNote { font-size:13px; line-height:1.45; color:#c5c0db; text-wrap:balance; }
+#tools {
+  min-height:0; padding:0 10px 12px 3px; text-align:left; overflow:auto;
+  scrollbar-color:#615388 transparent; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#tools h3 { margin:6px 0 11px; font-size:16px; }
+#looks { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:22px; }
+#looks button {
+  display:grid; justify-items:center; gap:6px; padding:4px 3px 8px; width:100%;
+  border-radius:12px; background:#141227; border-color:#c5bfff32; color:#eeeaff; font-size:12px;
+}
+#looks button::before {
+  content:''; width:100%; height:43px; border-radius:8px;
+  background:radial-gradient(ellipse at 60% 48%,#fff 0%,var(--star) 4%,transparent 34%),
+    radial-gradient(ellipse at 45% 55%,var(--cloud) 6%,var(--sky) 77%);
+}
+#looks button[aria-pressed=true], #looks button:hover { border-color:#ffda80; color:#ffda80; }
+#members { display:grid; gap:5px; }
+#tools label { display:flex; gap:12px; align-items:center; font-size:13px; min-height:38px; color:#dbd9ef; }
+#members label {
+  border-radius:9px; background:#0b0b2066; padding:0 10px; cursor:pointer;
+  border:1px solid transparent;
+}
+#members label:has(:checked) { border-color:#d6caff36; color:white; }
+#members label::after { content:''; margin-left:auto; width:17px; height:3px; border-radius:3px; background:var(--ink); }
+#tools #membersNote { font-size:12px; margin:8px 0 17px; color:#c2b9db; }
+#tools details { border-top:1px solid #c5bfff24; padding:0 2px; }
+#tools summary { padding:13px 0; cursor:pointer; font-size:14px; font-weight:600; }
+#tools summary:hover { color:#ffda80; }
+#tools summary::marker { color:#b6a2ff; }
+#tools details[open] { padding-bottom:12px; }
+#tools :is(select,input) { color:inherit; font:inherit; accent-color:#bba9ff; margin:0; cursor:pointer; }
+#tools input[type=checkbox] { width:17px; height:17px; }
+#tools details label :is(input,select) { margin-left:auto; }
+#tools input[type=range] { width:42%; }
+#tools input[type=color] { width:48px; height:28px; border:1px solid #fff4; border-radius:7px; padding:2px; background:transparent; }
+#tools output { color:#c4b8ff; font-variant-numeric:tabular-nums; font-size:12px; }
+#tools select { background:#1b1934; padding:7px; border-radius:7px; border:1px solid #ffffff36; }
+#editLine { width:100%; font-size:13px; }
+#collection button.mix span::before { content:'Composition'; display:block; font-size:10px; color:#ffda80; letter-spacing:.12em; text-transform:uppercase; }
+#collection button span { text-align:center; }
+#collection button { overflow:hidden; }
+@media (max-width:760px) and (orientation:portrait) {
+  #studio.editing { width:100%; max-height:100dvh; height:100dvh; border:0; border-radius:0; padding:0 12px 6px; }
+  .editing .studioBar { flex-wrap:nowrap; padding:8px 0; }
+  .editing .studioBar h2 { font-size:16px; flex-basis:auto; }
+  .editing .studioBar button { padding:8px; font-size:11px; }
+  #workbench { display:flex; flex-direction:column; gap:10px; }
+  .artLeft { flex:0 0 43%; }
+  .artTop { padding-bottom:6px; }
+  #artStatus { font-size:11px; }
+  #focusOrbit #artHeading { font-size:14px; margin:4px 0; }
+  #focusOrbit #artNote { display:none; }
+  .artBottom { margin:5px 0 0; }
+  #formats button,#homeView { padding:8px; font-size:11px; }
+  #tools { padding:0 5px 30px; }
+  #tools label { min-height:42px; }
+  #looks { margin-bottom:12px; }
+  #looks button::before { height:32px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #studio.editing { padding:0 14px 8px; height:100dvh; max-height:100dvh; width:100%; }
+  #workbench { grid-template-columns:1fr minmax(252px,42%); gap:14px; }
+  #focusOrbit #artNote,#focusOrbit #artHeading { display:none; }
+  .editing .studioBar { padding:5px 0; }
+  .artTop { padding:0 0 5px; }
+  .artBottom { margin:4px 0 0; }
+  #formats button,#homeView { padding:6px; font-size:11px; }
+}

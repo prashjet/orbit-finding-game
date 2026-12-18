@@ -49,7 +49,13 @@ Use **Pause motion** or **Play motion** to override it. Paths are cached.
 The moving star fades at the ends of the sampled interval and replays
 without a spurious segment joining the endpoints.
 
-Artwork editing, QR sharing and export are pending. The planned take-home
+Select a discovery in Studio to edit its artwork. Add other discoveries
+from the same galaxy to share one camera and scale. Each combination
+remembers its own framing, palette, playback and individual trail and
+star settings. Replacing a favourite updates every composition using it.
+The artwork controls affect playback only. They leave the simulation intact.
+
+QR sharing and export are pending. The planned take-home
 GIF will combine one or more student-selected trajectories from a single
 galaxy with a shared camera and scale.
 
@@ -427,6 +433,7 @@ orientation only. It is not a calculated density map.
 - `index.html` and `style.css` provide the full-screen canvas and controls.
 - `main.js` handles pointer input, launch state and the animation clock.
 - `src/collection.js` manages saved launches, reconstruction and persistence.
+- `src/editor.js` manages artwork controls and `src/artwork.js` paints the frames.
 - `src/showcase.js` animates the landing page, gallery and conclusion.
 - `src/studio.js` and `src/favourite.js` show the collection and replacement controls.
 - `src/catalogue.js` generates miniature orbits, hints and discovery feedback.

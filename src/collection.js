@@ -57,6 +57,19 @@ export function trajectory(record) {
   return points
 }
 
+// A composition references discoveries by family, so replacing a favourite
+// updates every artwork that uses it. Order does not affect its identity.
+export function artworkKey(records) {
+  const first=records[0]
+  if (!first || records.some(r=>r.level!==first.level || r.model!==first.model ||
+      JSON.stringify(r.parameters)!==JSON.stringify(first.parameters))) {
+    throw Error('Choose orbits from the same galaxy')
+  }
+  const types=records.map(r=>r.type).sort()
+  if (new Set(types).size!==types.length) throw Error('Duplicate orbit')
+  return key(first.level,types.join('+'))
+}
+
 function empty() {
   return {version:1, level:1, orbits:{}, styles:{}, launches:{}}
 }
@@ -120,6 +133,23 @@ export function createCollection(storage) {
       if (!api.get(level,type)) return
       data.styles[key(level,type)]={...settings}
       save()
+    },
+    artwork(records) { return data.styles[artworkKey(records)] },
+    saveArtwork(records,settings) {
+      const id=artworkKey(records)
+      if (records.some(r=>api.get(r.level,r.type)!==r)) return
+      data.styles[id]=structuredClone(settings)
+      save()
+    },
+    compositions(level) {
+      const mixes=[]
+      for (const id of Object.keys(data.styles)) {
+        if (!id.startsWith(level+'/') || !id.includes('+')) continue
+        const types=id.split('/')[1].split('+')
+        const records=api.entries.filter(r=>r.level===level && types.includes(r.type))
+        if (records.length===types.length && artworkKey(records)===id) mixes.push(records)
+      }
+      return mixes
     },
     // Only the latest recognised launch can be explicitly promoted.
     offer(level,type,initial) {

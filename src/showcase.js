@@ -145,7 +145,7 @@ function paint(canvas,scene,seconds) {
 // paused, or outside the scroll viewport.
 let motionPreference
 export function player(control) {
-  const scenes=new Map()
+  const painters=new Map()
   const visible=new Set()
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let paused=motionPreference ?? motion.matches
@@ -154,7 +154,7 @@ export function player(control) {
     if (now-last>=1000/30) {
       if (last) seconds+=Math.min(.1,(now-last)/1000)
       last=now
-      for (const canvas of visible) paint(canvas,scenes.get(canvas),seconds)
+      for (const canvas of visible) painters.get(canvas)(seconds)
     }
     frame=requestAnimationFrame(tick)
   }
@@ -166,16 +166,16 @@ export function player(control) {
   }
   const observer=new IntersectionObserver(entries=>{
     for (const {target,isIntersecting} of entries) {
-      if (!scenes.has(target)) continue
+      if (!painters.has(target)) continue
       if (isIntersecting) {
         visible.add(target)
-        paint(target,scenes.get(target),seconds)
+        painters.get(target)(seconds)
       } else visible.delete(target)
     }
     schedule()
   })
   const resize=new ResizeObserver(entries=>{
-    for (const {target} of entries) if (visible.has(target)) paint(target,scenes.get(target),seconds)
+    for (const {target} of entries) if (visible.has(target)) painters.get(target)(seconds)
   })
   function preference() { motionPreference=undefined; paused=motion.matches; schedule() }
   motion.addEventListener('change',preference)
@@ -184,15 +184,29 @@ export function player(control) {
   schedule()
   return {
     add(canvas,records) {
-      scenes.set(canvas,prepareScene(records))
+      const scene=prepareScene(records)
+      this.addPainter(canvas,(node,time)=>paint(node,scene,time))
+    },
+    remove(canvas) {
+      observer.unobserve(canvas)
+      resize.unobserve(canvas)
+      visible.delete(canvas)
+      painters.delete(canvas)
+      schedule()
+    },
+    redraw(canvas) {
+      if (painters.has(canvas)) painters.get(canvas)(seconds)
+    },
+    addPainter(canvas,draw) {
+      painters.set(canvas,time=>draw(canvas,time))
       observer.observe(canvas)
       resize.observe(canvas)
-      if (visible.has(canvas)) paint(canvas,scenes.get(canvas),seconds)
+      if (visible.has(canvas)) painters.get(canvas)(seconds)
     },
     stop() {
       cancelAnimationFrame(frame)
       visible.clear()
-      scenes.clear()
+      painters.clear()
       observer.disconnect()
       resize.disconnect()
       motion.removeEventListener('change',preference)
