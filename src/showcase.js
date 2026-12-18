@@ -183,6 +183,7 @@ export function player(control) {
   control.onclick=()=>{ paused=!paused; motionPreference=paused; schedule() }
   schedule()
   return {
+    get paused() { return paused },
     add(canvas,records) {
       const scene=prepareScene(records)
       this.addPainter(canvas,(node,time)=>paint(node,scene,time))

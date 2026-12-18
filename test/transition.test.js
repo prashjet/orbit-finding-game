@@ -41,9 +41,12 @@ function element() {
 
 test('end of Level 1 checkpoint opens with a live orbit', t => runTransition(t,'sphere'))
 test('end of Level 2 checkpoint leads into the full comparison', t => runTransition(t,'end'))
+test('ending replay shows all three discoveries and returns to a live scene', t => runTransition(t,'ending'))
 test('direct Level 3 link runs the reduced motion comparison and opens all three editors', t => runTransition(t,3))
 test('direct Level 2 link opens the flattened galaxy', t => runTransition(t,true))
 test('one continuous reveal, then camera exploration before editing', t => runTransition(t,false))
+
+test('developer skips advance without adding discoveries', t => runTransition(t,'skip'))
 
 async function runTransition(t,direct) {
   const scene = canvas(1100, 800), face = canvas(), edge = canvas()
@@ -52,6 +55,7 @@ async function runTransition(t,direct) {
   const catalogue = element()
   const diagnostics = element()
   const nodes = {
+    '#skipLevel1':element(), '#skipLevel2':element(), '#skipLevel3':element(),
     '#clear':{addEventListener(){}}, '#developer':element(), '#hint':{textContent:''},
     '#sphereGoal':element(), '#cards':{append(){}},  '#progress':{}, '#sphereBrief':element(), '#continue':element(),
     '#shapes':element(),'#missionHeading':element(),
@@ -72,7 +76,7 @@ async function runTransition(t,direct) {
   }
   let frame
   const globals = {
-    location:{search:direct==='sphere'?'?level=1-end':direct==='end'?'?level=2-end':direct===3?'?level=3':direct?'?level=2':''}, ResizeObserver:class {observe(){} disconnect(){}},
+    location:{search:direct==='skip'?'?level=1&dev':direct==='ending'?'?level=3-end':direct==='sphere'?'?level=1-end':direct==='end'?'?level=2-end':direct===3?'?level=3':direct?'?level=2':''}, ResizeObserver:class {observe(){} disconnect(){}},
     cancelAnimationFrame(){},
     window: { location: { search: "?dev" }, addEventListener() {} }, devicePixelRatio: 1,
     document: { querySelector: key => nodes[key], createElement(tag) {
@@ -89,6 +93,17 @@ async function runTransition(t,direct) {
 
   const panel=nodes['#mission']
   const action=nodes['#missionAction']
+  if (direct==='ending') {
+    await import('../main.js?ending')
+    assert.ok(panel.open && !nodes['#shapes'].hidden)
+    assert.equal(action.textContent,'Enter Orbit Studio')
+    assert.match(nodes['#thirdProgress'].textContent,/All 3/)
+    panel.oncancel({preventDefault(){}})
+    frame(performance.now()+50)
+    assert.ok(!panel.open && scene.context.star)
+    assert.ok(!space.classList.contains('pullback'))
+    return
+  }
   if (direct==='sphere') {
     await import('../main.js?sphere')
     frame(performance.now()+50)
@@ -135,10 +150,18 @@ async function runTransition(t,direct) {
     assert.equal(nodes['#model'].textContent,'Triaxial Galaxy')
     assert.ok(!nodes['#endPanel'].hidden && !nodes['#thirdCatalogue'].hidden)
     assert.ok(nodes['#thirdCards'].children.every(c=>!c.classList.contains('found')))
+    assert.equal(nodes['#missionTitle'].textContent,'Your mission')
+    action.onclick()
+    for(let i=181;i<=210;i++) frame(start+i*100)
     assert.match(diagnostics.textContent,/Unclassified/)
+    assert.equal(nodes['#skipLevel3'].hidden,false)
+    nodes['#skipLevel3'].onclick()
+    assert.equal(action.textContent,'Enter Orbit Studio')
+    assert.ok(nodes['#thirdCards'].children.every(c=>!c.classList.contains('found')))
+    assert.equal((await import('../src/collection.js')).collection.entries.length,0)
     return
   }
-  if (direct) {
+  if (direct===true) {
     await import('../main.js?direct')
     assert.equal(action.textContent,'Explore the Flattened Galaxy')
     await action.onclick()
@@ -147,16 +170,23 @@ async function runTransition(t,direct) {
     assert.match(intro.textContent,/Drag the main view/)
     return
   }
-  await import('../main.js')
+  const skipping=direct==='skip'
+  await import(skipping ? '../main.js?skip' : '../main.js')
+  assert.equal(nodes['#skipLevel1'].hidden,!skipping)
   action.onclick()
+  assert.ok(!panel.open)
   const sky=nodes['#sky']
   sky.onpointerdown({button:0,pointerId:1,clientX:260,clientY:260})
   sky.onpointerup({pointerId:1,clientX:210,clientY:240})
   sky.onpointerdown({button:0,pointerId:1,clientX:200,clientY:400})
   sky.onpointerup({pointerId:1,clientX:200,clientY:40})
-  nodes['#continue'].onclick()
+  assert.equal(nodes['#missionTitle'].textContent,'Your mission')
+  action.onclick()
+  nodes[skipping ? '#skipLevel1' : '#continue'].onclick()
   assert.equal(action.textContent,'Explore the Flattened Galaxy')
   assert.ok(panel.open && space.hidden)
+  assert.equal(nodes['#missionGoal'].hidden,true)
+  assert.match(nodes['#missionTitle'].textContent,/changes shape/)
   await action.onclick()
   assert.ok(!panel.open && !space.hidden && nodes.main.inert)
   const beginning = performance.now()
@@ -220,8 +250,13 @@ async function runTransition(t,direct) {
   assert.ok(catalogue.hidden)
   assert.equal(cards.length,0)
   edge.onpointerdown(event(286, 120))
+  assert.ok(!panel.open)
   edge.onpointerup(event(286, 90))
   frame(start + 2650)
+  assert.ok(panel.open)
+  assert.equal(nodes['#missionTitle'].textContent,'Your mission')
+  assert.equal(nodes['#missionContext'].hidden,true)
+  action.onclick()
   assert.ok(edge.context.star[1] < 120)
   assert.ok(!space.classList.contains('highlight'))
   assert.ok(!catalogue.hidden)
@@ -231,6 +266,13 @@ async function runTransition(t,direct) {
   assert.match(diagnostics.textContent,/Miyamoto–Nagai potential/)
   assert.match(diagnostics.textContent,/Tube orbit/)
   assert.ok(cards.every(card => !card.classList.contains('found')))
+  if (skipping) {
+    assert.equal(nodes['#skipLevel2'].hidden,false)
+    nodes['#skipLevel2'].onclick()
+    assert.equal(action.textContent,'Explore the triaxial galaxy')
+    assert.equal((await import('../src/collection.js')).collection.entries.length,0)
+    return
+  }
   // Relaunch before the first announcement. Restore zero vertical velocity.
   edge.onpointerdown(event(286,90))
   edge.onpointerup(event(286,120))
@@ -304,7 +346,11 @@ async function runTransition(t,direct) {
   action.onclick()
   watch(40)
   assert.ok(nodes['#endPanel'].hidden)
+  assert.ok(!panel.open)
   watch(195)
+  assert.ok(panel.open)
+  assert.equal(nodes['#missionTitle'].textContent,'Your mission')
+  action.onclick()
   assert.equal(nodes['#model'].textContent,'Triaxial Galaxy')
   assert.ok(!nodes['#endPanel'].hidden)
   const thirdCards=nodes['#thirdCards'].children
@@ -353,7 +399,7 @@ async function runTransition(t,direct) {
   const position=edge.context.star
   nodes['#discBrief'].onclick()
   assert.ok(panel.open)
-  assert.match(nodes['#missionTitle'].textContent,/changes shape/)
+  assert.equal(nodes['#missionTitle'].textContent,'Your mission')
   watch(120)
   assert.deepEqual(edge.context.star,position)
   action.onclick()

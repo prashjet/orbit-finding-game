@@ -90,7 +90,7 @@ export function setupStudio(sandbox) {
   const resume=document.querySelector('#resume')
   const buttons=document.querySelectorAll('.studioLink')
   function update() {
-    for (const button of buttons) button.textContent='Orbit Studio · '+collection.entries.length
+    for (const button of buttons) button.textContent='Orbit Studio · '+collection.entries.length+'/9'
     document.querySelector('#storageStatus').textContent=collection.warning ||
       (sandbox ? 'Practice link · Changes stay in this tab.' : 'Saved on this browser')
   }

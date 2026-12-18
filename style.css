@@ -174,7 +174,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
 #space canvas { touch-action: none; display: block; width: 100%; height: 100%; }
 #scene { position: absolute; inset: 0; cursor: grab; }
 #spaceTitle, #guide, #editors { position: absolute; opacity: 0; transition: opacity .6s, transform .6s; }
-#spaceTitle { top: 3%; left: 3%; pointer-events: none; }
+#spaceTitle { top: 16px; left: 3%; pointer-events: none; }
 #spaceTitle b { font-size: 22px; letter-spacing: -1px; margin-right: 14px; }
 #spaceTitle span { font-size: 14px; color: #c7c4e3; }
 #guide {
@@ -197,14 +197,19 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
   line-height: 1.5;
   text-align: center;
 }
-#resetView { position: absolute; top: 3%; right: 3%; padding: 8px 14px; }
+#resetView { position: absolute; top: 12px; right: 3%; padding: 8px 14px; }
 #nextStage { margin: 0; background: #ffda80; color: #221938; font-weight: 700; }
 #nextStage:hover { background: #ffebba; }
 #space.visible #spaceTitle, #space.visible #guide { opacity: 1; }
 #space.ready #guide { bottom: calc(var(--panel) + 2%); }
 #space.ready #guide.dismissed { opacity: 0; }
-@media (max-width: 520px) {
-  #spaceTitle span { display: block; }
+@media (max-width:720px) and (orientation:portrait) {
+  header span { display:inline; margin:0; padding-left:8px; font-size:12px; }
+  #clear { padding:8px; font-size:12px; }
+}
+@media (max-width:360px) {
+  header h1 { display:none; }
+  header span { border:0; padding:0; }
 }
 #editors {
   bottom: 0;
@@ -254,7 +259,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
 #spaceDiagnostics { top: 150px; left: 10px; font-size: 12px; }
 @media (max-width: 720px) and (orientation: portrait) {
   #space.playing { right: 0; bottom: 166px; }
-  #spaceCatalogue, #thirdCatalogue { inset: auto 0 0; height: 166px; width: 100%; }
+  #spaceCatalogue, #thirdCatalogue { inset: auto 0 0; width: 100%; }
   #spaceCards { align-self: stretch; }
   #spaceCards canvas { width: min(14vw, 50px); }
   #spaceCards button { gap: 1px; }
@@ -290,7 +295,7 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
   user-select: text;
 }
 #mission::backdrop { background: #03031680; }
-#missionLabel, #mission h3 {
+#missionLabel {
   color: #c6b8ff;
   font-size: 13px;
   font-weight: 650;
@@ -299,7 +304,6 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
 }
 #missionTitle { font-size: clamp(24px, 4vw, 32px); line-height: 1.15; margin: 12px 0; }
 #mission p { color: #e1dff6; font-size: clamp(14px, 2vw, 16px); line-height: 1.5; margin: 0; }
-#mission h3 { margin: 20px 0 5px; color: #ffda80; }
 #mission button { margin: 20px auto 0; }
 #missionAction { background: #ffda80; color: #211a37; font-weight: 700; }
 #missionAction:hover { background: #ffebba; }
@@ -322,20 +326,17 @@ button.brief {
   width: 15px;
 }
 button.brief:hover { background: transparent; color: white; text-decoration: underline; }
-#space:is(.introducing,.comparing) .studioLink { display: none; }
 .objective { margin: 5px 0; font-size: 14px; color: #c6c4df; line-height: 1.4; grid-column: 1 / -1; }
 .objective strong { display: block; font-size: 17px; color: white; }
 @media (max-width: 720px) and (orientation: portrait) {
   .objective { grid-row: 2; font-size: 12px; margin: 2px 0; }
   .objective strong { display: inline; font-size: 13px; }
   button.brief { font-size: 12px; }
-  #space.playing { bottom: min(260px, 37dvh); }
-  #spaceCatalogue, #thirdCatalogue { height: min(260px, 37dvh); }
   #continue, #toThird { margin: 4px 0 0; padding: 6px; }
 }
 @media (max-height: 540px) {
   #mission { padding: 15px 20px; }
-  #mission h3, #mission button, #missionTitle { margin-top: 8px; }
+  #mission button, #missionTitle { margin-top: 8px; }
   #mission p, .objective strong { font-size: 13px; }
   .objective { font-size: 12px; }
 }
@@ -411,8 +412,7 @@ button.studioLink {
   color: #ddd4ff; border-color: #b7a3ff70; padding: 9px 14px;
   font-size: 13px; white-space: nowrap; background: #211d40e8;
 }
-#clear { margin-left: 0; }
-#spaceTitle .studioLink { display: inline-flex; margin-left: 14px; }
+#clear { margin-left: auto; }
 .collectionPanel {
   width: min(660px, 90vw); max-height: 84dvh; box-sizing: border-box;
   background: radial-gradient(ellipse at top left, #302755, #12122b 65%);
@@ -439,14 +439,12 @@ button.studioLink {
 @media (max-width: 720px), (max-height:540px) {
   header svg, #spaceTitle b { display:none; }
   button.studioLink { font-size:12px; padding:7px; }
-  #spaceTitle .studioLink { display:block; margin:4px 0 0; }
   #closeStudio { padding:8px; font-size:12px; }
   :is(#cards,#spaceCards,#thirdCards) .curation .replace { font-size:10px; }
   :is(#cards,#spaceCards,#thirdCards) .curation small {display:none;}
 }
 @media (max-width:380px) {
-  header h1 {display:none;}
-  header .studioLink {margin-left:0;}
+  header h1 {font-size:17px;}
   #clear {margin-left:auto;}
 }
 
@@ -590,3 +588,105 @@ main:has(#coach:not([hidden])) #clear { display:none; }
   #mission.complete .actions { gap:5px; }
   #mission.complete .actions button { padding:10px 12px; }
 }
+
+/* The live scene recedes behind the three-galaxy summary. */
+body:has(#space.pullback) > :is(main,main + aside) { visibility:hidden; }
+#mission.overview.revealing, #mission.revealing::backdrop { background:transparent; }
+.endingSky { display:none; }
+.revealing .endingSky {
+  display:block; position:fixed; inset:0; z-index:-2;
+  background:radial-gradient(ellipse at 50% 40%,#1d1940 0%,#0d0e25 48%,#060715 91%);
+}
+#mission #skipEnding { position:fixed; top:10px; left:50%; transform:translateX(-50%); margin:0; z-index:2; font-size:14px; }
+
+/* Mission briefings and the matching discovery panel. */
+#mission.briefing { width:min(580px,94vw); text-align:center; }
+#mission.task #missionTitle { color:#ffda80; }
+#mission.task #missionGoal { text-wrap:balance; }
+body:has(#mission.task[open]) :is(#cards,#spaceCards,#thirdCards) { opacity:0; }
+#mission.task #missionAction { padding-inline:32px; }
+#mission.briefing #missionGoal { color:white; font-size:clamp(17px,2.4vw,21px); font-weight:650; line-height:1.28; }
+#missionTargets { display:flex; gap:3%; margin-top:16px; justify-content:center; }
+#missionTargets canvas, .flyingTarget {
+  background:#0b0c21d9; border-radius:16%; box-shadow:inset 0 0 0 1px #b8acff42;
+  box-sizing:border-box; padding:2%; aspect-ratio:1;
+}
+#missionTargets canvas { width:min(31%,19dvh); }
+.flyingTarget { position:fixed; z-index:20; pointer-events:none; transform-origin:0 0; padding:0; }
+@media (prefers-reduced-motion:no-preference) {
+  #mission.task[open] :is(#missionGoal,#missionTargets) {
+    animation:missionReveal .3s backwards;
+  }
+  #mission.briefing[open] #missionTargets { animation-delay:.1s; }
+  @keyframes missionReveal { from { opacity:0; } }
+}
+aside .brief { font-size:19px; color:#ffda80; }
+aside :is(#progress,#spaceProgress,#thirdProgress) { margin:3px 0; font-size:16px; font-weight:650; color:#f8f6ff; }
+aside .objective { margin:3px 0 12px; }
+aside button.studioLink {
+  flex:none; margin:14px 0 0; justify-content:center; padding:12px;
+  background:linear-gradient(115deg,#4c367e,#362660); color:#f8f3ff; font-weight:650;
+}
+aside button.studioLink:hover { background:#604597; }
+aside :is(#cards,#spaceCards,#thirdCards) { margin-bottom:auto; }
+@media (max-height:760px) {
+  aside { padding:12px; }
+  aside .objective { font-size:13px; margin-bottom:6px; }
+  aside button.studioLink { padding:9px; margin-top:8px; }
+}
+@media (max-width:720px) and (orientation:portrait) {
+  aside { padding:8px 10px; }
+  aside .brief { font-size:14px; }
+  aside :is(#progress,#spaceProgress,#thirdProgress) { font-size:12px; }
+  aside .objective { display:none; }
+  aside { grid-template-rows:auto auto 1fr auto auto; }
+  aside button.studioLink {
+    grid-area:5/1/6/-1; margin-top:5px; font-size:12px; padding:7px;
+  }
+  #space.playing { bottom:244px; }
+  #spaceCatalogue,#thirdCatalogue { height:244px; }
+  #axisKey { grid-row:2; justify-content:center; }
+  #cards,#spaceCards,#thirdCards {
+    grid-row:3; margin:4px 0 0; align-self:stretch;
+  }
+  #continue,#toThird,#revisit { grid-row:4; margin-top:4px; }
+  #revisit button { padding:5px 12px; }
+  #spaceCards button,#thirdCards button { justify-content:center; }
+  #spaceCards canvas,#thirdCards canvas { width:min(13vw,46px); }
+  #thirdCards strong { line-height:1.1; }
+  #thirdCards small { font-size:9px; }
+  #resetView { font-size:12px; padding:7px 10px; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  aside { padding:6px; }
+  aside .objective { display:none; }
+  aside .brief,aside :is(#progress,#spaceProgress,#thirdProgress) { font-size:12px; margin:0; }
+  #revisit { margin-top:4px; }
+  #thirdCards,#spaceCards { grid-template-rows:repeat(3,minmax(64px,1fr)); }
+  aside button.studioLink { margin-top:4px; padding:6px; font-size:12px; }
+  #mission.briefing { padding:10px 20px; }
+  #mission.briefing #missionTitle,#missionTargets { margin:5px 0; padding-top:2px; }
+  #mission.briefing #missionTitle { font-size:21px; }
+  #mission.briefing #missionGoal { font-size:15px; }
+  #mission.briefing button { margin-top:4px; padding:8px 16px; }
+}
+
+.missionBar { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.skipGameplay { padding:5px 8px; border-radius:8px; font-size:11px; color:#bfeeff; }
+aside.complete .skipGameplay { display:none; }
+@media (max-width:720px) and (orientation:portrait) {
+  aside:not(.complete) .missionBar:has(.skipGameplay:not([hidden])) { grid-column:1/-1; }
+  aside:not(.complete):has(.skipGameplay:not([hidden])) :is(#progress,#spaceProgress,#thirdProgress) {
+    grid-area:2/1/3/-1;
+  }
+  #thirdCatalogue:not(.complete):has(.skipGameplay:not([hidden])) {
+    grid-template-rows:auto auto auto 1fr auto auto;
+  }
+  #thirdCatalogue:not(.complete):has(.skipGameplay:not([hidden])) #axisKey { grid-row:3; }
+  #thirdCatalogue:not(.complete):has(.skipGameplay:not([hidden])) #thirdCards { grid-row:4; }
+  #thirdCatalogue:not(.complete):has(.skipGameplay:not([hidden])) #revisit { grid-row:5; }
+  #thirdCatalogue:not(.complete):has(.skipGameplay:not([hidden])) .studioLink { grid-row:6; }
+}
+
+/* Allow camera drags to start over the readout during the guided rotation. */
+#space:not(.editable) #spaceDiagnostics { pointer-events:none; }

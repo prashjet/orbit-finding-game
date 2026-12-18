@@ -3,7 +3,7 @@ import { triaxial } from './triaxial.js'
 import { recogniseTriaxial } from './triaxial-classification.js'
 import { reference, sphericalReference, comparisonTime, comparison, diagnostics3, editorScale, targets3 } from './level3.js'
 import { createPreviews } from './previews.js'
-import { missionOpen, showMission } from './missions.js'
+import { missionOpen, showMission, showTargets } from './missions.js'
 import { analyseSpatial } from './spatial-classification.js'
 import { resonance } from './resonance.js'
 import { createSpatialCatalogue, targetStar, targets, coreTargets, bonuses } from './spatial-catalogue.js'
@@ -79,6 +79,7 @@ export function startLevel2(frozen, onSphere, entry) {
   const developer = new URLSearchParams(window.location.search).has('dev')
   const previews = createPreviews()
   let discover = null
+  let upcomingMission = null
   const escapeNotice = 'Too fast! This star is escaping the galaxy. Try a shorter arrow.'
   let pending = null
   let check = null
@@ -192,6 +193,7 @@ export function startLevel2(frozen, onSphere, entry) {
     displayLevel(true)
     collection.visit(3,state.initial)
     setupThird()
+    upcomingMission='third'
     if (developer) recognise()
   }
 
@@ -203,7 +205,7 @@ export function startLevel2(frozen, onSphere, entry) {
       else message(text)
     }
     discoverThird = createSpatialCatalogue(thirdMessage, () => {
-      showMission('complete')
+      showMission('complete', { pullback: true })
     },previews,true)
   }
 
@@ -215,6 +217,21 @@ export function startLevel2(frozen, onSphere, entry) {
     relaunch()
   }
 
+  if (developer) {
+    const skipDisc=document.querySelector('#skipLevel2')
+    const skipThird=document.querySelector('#skipLevel3')
+    skipDisc.hidden=skipThird.hidden=false
+    skipDisc.onclick=()=>{
+      if (drag || rotation || morph) return
+      pending=check=null
+      openThird()
+    }
+    skipThird.onclick=()=>{
+      if (drag || rotation || morph) return
+      pending=check=null
+      showMission('complete',{pullback:true})
+    }
+  }
   toThird.onclick = openThird
   document.querySelector('#thirdBrief').onclick = () => review('third')
   document.querySelector('#backDisc').onclick = () => {
@@ -427,6 +444,7 @@ export function startLevel2(frozen, onSphere, entry) {
         document.querySelector('#spaceCatalogue').hidden = false
         discover = createSpatialCatalogue(message,unlockThird,previews)
         resize()
+        upcomingMission='disc'
       }
       drag = null
       relaunch()
@@ -461,7 +479,7 @@ export function startLevel2(frozen, onSphere, entry) {
     const elapsedMs = Math.max(0,now-last)
     const seconds = Math.min(.1, elapsedMs/1000)
     last = now
-    if (missionOpen()) {
+    if (missionOpen() && !section.classList.contains('pullback')) {
       started += elapsedMs
       if (relaunched !== undefined) relaunched += elapsedMs
       animationFrame = requestAnimationFrame(frame)
@@ -568,6 +586,12 @@ export function startLevel2(frozen, onSphere, entry) {
       drawOrbit(views.z, state, 0, Math.PI/2, 'z', stage === 'edit')
       if (!endPanel.hidden) drawOrbit(views.end, state, -Math.PI/2, Math.PI/2, 'end', stage === 'edit')
     }
+    // Opening the sidebar resizes and clears the canvases. Pause only after
+    // drawing the new layout so the orbit stays visible behind the mission.
+    if (upcomingMission) {
+      showTargets(upcomingMission)
+      upcomingMission=null
+    }
     animationFrame = requestAnimationFrame(frame)
   }
 
@@ -576,7 +600,7 @@ export function startLevel2(frozen, onSphere, entry) {
   // Prevent keyboard interaction with the Level 1 controls behind the scene.
   document.querySelector('main').inert = true
   document.querySelector('aside').inert = true
-  if (entry === '3' || entry === '2-end' || entry === 'resume') {
+  if (entry === '3' || entry === '2-end' || entry === '3-end' || entry === 'resume') {
     section.classList.add('playing','editable')
     discCatalogue.hidden = false
     toThird.hidden = entry !== '3'
@@ -584,7 +608,24 @@ export function startLevel2(frozen, onSphere, entry) {
     panels.z.setAttribute('aria-label','Edit position and velocity in x and z')
     discover = createSpatialCatalogue(message,unlockThird,previews)
     resize()
-    if (entry === 'resume') {
+    if (entry === '3-end') {
+      // A replay of the ending, with no example discoveries saved to Studio.
+      displayLevel(false)
+      for (const type of Object.keys(coreTargets)) discover({type},targetStar(type),true)
+      discScene=snapshot()
+      state={...state,initial:targets3.long.launch,triaxial:1,flatten:1,path:[]}
+      displayLevel(true)
+      setupThird()
+      yaw=-.6
+      tilt=homeTilt
+      relaunch()
+      advance(4)
+      check=null
+      intro.hidden=false
+      for (const type of ['short','box','long']) discoverThird({type},targets3[type].launch,true)
+      message('Long-axis tube orbit discovered! '+targets3.long.explanation)
+      showMission('complete',{pullback:true})
+    } else if (entry === 'resume') {
       const level=collection.level
       displayLevel(false)
       state.initial=collection.launch(2) ?? reference

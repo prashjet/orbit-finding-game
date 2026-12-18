@@ -46,7 +46,7 @@ test('the conclusion offers Studio and continued exploration independently',asyn
   const primary={},secondary={}
   let opened=0
   const nodes={'#mission':panel,'#missionAction':primary,'#keepExploring':secondary,
-    '#spaceTitle .studioLink':{click(){opened++}},'#showMotion':null}
+    '#thirdCatalogue .studioLink':{click(){opened++}},'#showMotion':null}
   globalThis.document={querySelector:key=>key in nodes ? nodes[key] : {}}
   t.after(()=>delete globalThis.document)
   showMission('complete')

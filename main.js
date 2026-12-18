@@ -1,6 +1,6 @@
 import { collection, startCollection } from './src/collection.js'
 import { setupStudio } from './src/studio.js'
-import { missionOpen, showMission } from './src/missions.js'
+import { missionOpen, showMission, showTargets } from './src/missions.js'
 import * as field from './src/plummer.js'
 import { step } from './src/physics.js'
 import * as view from './src/render.js'
@@ -166,7 +166,10 @@ canvas.addEventListener('pointerup', event => {
     clear.disabled = true
     teach('position')
   } else {
-    if (lesson) teach(null)
+    if (lesson) {
+      teach(null)
+      showTargets('sphere')
+    }
     collection.visit(1,initial)
   }
 })
@@ -294,7 +297,7 @@ async function enterSpace(direct,entry) {
 }
 
 const level = new URLSearchParams(location.search).get('level')
-const practice = ['1','1-end','2-end','2','3'].includes(level)
+const practice = ['1','1-end','2-end','2','3','3-end'].includes(level)
 startCollection(practice)
 await setupStudio(practice)
 view.resize()
@@ -313,7 +316,7 @@ if (level === '1-end') {
   remaining = 30 // Draw a few turns on the first frame.
   announced = true
   hint.textContent = 'All three paths found! Choose Level 2 to see what changes.'
-} else if (level === '2-end') await enterSpace(true,level)
+} else if (level === '2-end' || level === '3-end') await enterSpace(true,level)
 else if (level === '3') showMission('third', {onContinue:()=>enterSpace(true,level)})
 else if (level === '2') showMission('disc', {onContinue:()=>enterSpace(true)})
 else if (collection.level===2 && !collection.launch(2)) await enterSpace(true)
@@ -323,7 +326,17 @@ else if (!collection.returning || collection.warning) showMission('arrival',{onC
 document.querySelector('#sphereBrief').onclick = () => {
   if (!drag) showMission('sphere', { review: true })
 }
-document.querySelector('#continue').onclick = () => {
+if (!developer.hidden) {
+  const skip=document.querySelector('#skipLevel1')
+  skip.hidden=false
+  skip.onclick=()=>{
+    if (drag || lesson) return
+    announced=true
+    continueLevel()
+  }
+}
+document.querySelector('#continue').onclick = continueLevel
+function continueLevel() {
   if (drag) return
   if (resumeSpace) return enterSpace(false)
   if (collection.launch(2)) return enterSpace(true,'resume')

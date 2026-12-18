@@ -30,14 +30,14 @@ const cards = new Map()
 const demo = new Set()
 
 // Reintegrate a copy so a thumbnail can show more than the first few seconds.
-function illustrate(canvas, initial, duration, discovered) {
+export function examplePath(initial, duration) {
   const star = { ...initial }
   const points = []
   for (let i = 0; i <= duration/0.01; i++) {
     points.push([star.x, star.y])
     step(star, 0.01, plummer)
   }
-  paintThumbnail(canvas, points, discovered)
+  return points
 }
 
 function name(type) {
@@ -54,7 +54,7 @@ export function setupCatalogue() {
     card.innerHTML = `<canvas width="180" height="180" aria-hidden="true"></canvas>
       <strong>?</strong><small>Undiscovered</small><em>Show hint</em>`
     card.setAttribute('aria-label', 'Show hint for undiscovered path ' + (cards.size + 1))
-    illustrate(card.querySelector('canvas'), example.star, example.duration, false)
+    paintThumbnail(card.querySelector('canvas'), examplePath(example.star,example.duration), false)
     card.onclick = () => {
       hint.textContent = collection.get(1,type) || demo.has(type)
         ? name(type) + ' · ' + example.explanation

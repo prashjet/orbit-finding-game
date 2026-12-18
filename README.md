@@ -5,14 +5,18 @@ A browser playground for comparing stellar motion in spherical, flattened and tr
 The landing page shows three stars moving simultaneously in each galaxy.
 The nine representative launches use the game integrator. Each galaxy
 has one common camera and scale. **Start exploring** opens the two-step
-tutorial directly. Select the
-mission heading to review it at any time during play. The briefing pauses
+tutorial directly. Level 2 and 3 introductions explain the new galaxy before
+the shape transition. **Your mission** appears after the Level 1 gestures,
+the first out-of-plane launch in Level 2 and the Level 3 shape change.
+The mission pauses
 the simulation and discovery clock and blocks editing until dismissed.
 Individual discoveries leave play uninterrupted.
 
 ## Orbit Studio and shared computers
 
-Use the base URL for a student session. **Orbit Studio** opens an animated
+Use the base URL for a student session. Each mission previews the three
+paths to match. Select **Your mission** to review them during play.
+**Orbit Studio** at the bottom of the mission panel opens an animated
 collection of the student's own paths from any level. Closing it resumes
 play. Select a thumbnail for a large preview and its explanation. Use
 **All discoveries** or Escape to return. The first successful launch for each family is saved automatically.
@@ -29,7 +33,7 @@ guided introduction may repeat the guide. On a shared computer, choose
 only Orbit Lab's session. Use one tab per computer. A conflicting save
 or unavailable storage leaves changes in memory with a warning in Studio.
 
-The direct practice links with `?level=1`, `1-end`, `2`, `2-end` or `3` are
+The direct practice links with `?level=1`, `1-end`, `2`, `2-end`, `3` or `3-end` are
 isolated from the student session. Seeded examples never enter Studio.
 
 The version 1 `orbit-lab.session` localStorage record stores model IDs,
@@ -42,6 +46,9 @@ After the third Level 3 discovery, the conclusion compares the three
 galaxies using the student's saved launches. Practice links use examples
 for skipped levels only in the summary. Choose **Enter Orbit Studio** or
 **Keep experimenting**. The optional resonance challenge remains archived.
+
+Use `?level=3-end` to replay the pullback into the three-galaxy conclusion.
+Skip animation or press Escape to jump to the summary. Reduced motion skips it automatically.
 
 The landing page, conclusion and gallery share a player. It draws visible
 canvases at up to 30 fps, pauses in hidden tabs and honours reduced motion.
@@ -88,6 +95,11 @@ can differ from the visible trail. Clearing keeps saved discoveries.
 
 Append `?dev` to the URL to show the launch energy, absolute circularity
 and classification. The readout updates on release.
+
+Developer mode also adds **Skip gameplay** beside **Your mission** once the
+guided steps finish. It opens the next briefing or the final summary without
+awarding discoveries or adding example paths to Studio. Use `?level=1&dev`
+to rehearse the full sequence without changing the saved student session.
 
 ## Level 2 · Flattened Galaxy
 

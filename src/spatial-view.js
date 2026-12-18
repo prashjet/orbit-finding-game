@@ -60,9 +60,11 @@ function trajectory(view, project, points, previous, opacity = 1) {
 function orientation(view, project, axis) {
   const { g, height } = view
   const axes = projectedAxes(project)
-  const length = axis ? 18 : 28
+  // Keep the main triad between the title and feedback on short screens.
+  const compact = height < 430
+  const length = axis ? 18 : compact ? 17 : 28
   g.save()
-  g.translate(axis ? 14 : 50, axis ? height-14 : 100)
+  g.translate(axis ? 14 : compact ? 34 : 50, axis ? height-14 : compact ? 67 : 100)
   g.font = 'bold 12px system-ui'
   g.textAlign = 'center'
   g.textBaseline = 'middle'

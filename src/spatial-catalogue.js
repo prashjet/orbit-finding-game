@@ -58,6 +58,10 @@ export function targetStar(type) {
   return { x:0, y:0, z:0, vx:0, vy:0, vz:0, ...targets[type].launch }
 }
 
+export function targetPoints(type,third) {
+  return third ? preview3(targets3[type].launch) : analyseSpatial(targetStar(type)).points
+}
+
 export function createSpatialCatalogue(message, onComplete, previews, third=false) {
   const families = third ? targets3 : coreTargets
   const total = Object.keys(families).length
@@ -71,7 +75,7 @@ export function createSpatialCatalogue(message, onComplete, previews, third=fals
     const card = document.createElement('button')
     card.innerHTML = '<canvas width="180" height="180" aria-hidden="true"></canvas><strong>?</strong><small>Undiscovered</small><em>Show hint</em>'
     card.setAttribute('aria-label','Show hint for undiscovered path '+(cards.children.length+1))
-    const points = third ? preview3(target.launch) : analyseSpatial(targetStar(type)).points
+    const points = targetPoints(type,third)
     previews.set(card.querySelector('canvas'), points, false, third, target.axis)
     let hint = 0
     card.onclick = () => {
