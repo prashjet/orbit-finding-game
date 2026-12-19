@@ -42,8 +42,8 @@ export function missionOpen() {
   return document.querySelector('#mission').open || document.querySelector('#studio')?.open
 }
 
-export function showTargets(stage) {
-  showMission(stage,{task:true})
+export function showTargets(stage,onContinue) {
+  showMission(stage,{task:true,onContinue})
 }
 
 export function showMission(stage, { review = false, task = review, onContinue, pullback = false } = {}) {

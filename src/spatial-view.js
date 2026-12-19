@@ -189,11 +189,13 @@ export function drawOrbit(view, state, yaw, tilt, axis = null, editable = false)
   trajectory(view, project, state.path, false, (1-state.recolour)*(state.opacity ?? 1))
   if (axis === 'z' && state.hint?.level >= 2) paintHints(view,state.initial,state.hint)
   // Keep the velocity dot visible when the star passes over the ring.
-  const star = project(state.star)
-  g.save()
-  g.globalAlpha = state.brightness
-  paintStar(g, cx+star.x*scale, cy-star.y*scale, axis ? 18 : 28)
-  g.restore()
+  if (state.star) {
+    const star = project(state.star)
+    g.save()
+    g.globalAlpha = state.brightness
+    paintStar(g, cx+star.x*scale, cy-star.y*scale, axis ? 18 : 28)
+    g.restore()
+  }
   if (axis ? editable : state.marker > 0) {
     const base = project(state.initial)
     const velocity = project({ x: state.initial.vx, y: state.initial.vy, z: state.initial.vz })

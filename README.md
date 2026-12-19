@@ -7,7 +7,7 @@ The nine representative launches use the game integrator. Each galaxy
 has one common camera and scale. **Start exploring** opens the two-step
 tutorial directly. Level 2 and 3 introductions explain the new galaxy before
 the shape transition. **Your mission** appears after the Level 1 gestures,
-the first out-of-plane launch in Level 2 and the Level 3 shape change.
+the edge-on and face-on exercises in Level 2 and the Level 3 shape change.
 The mission pauses
 the simulation and discovery clock and blocks editing until dismissed.
 Individual discoveries leave play uninterrupted.
@@ -166,7 +166,9 @@ Run `node --test` for transfer, validation, storage and rendering tests.
 
 On a new session, drag the highlighted cyan arrowhead, then move the
 gold ring to change the starting position at fixed velocity. The second
-launch opens the three discovery cards and can earn a discovery.
+launch runs for three seconds before the mission appears. Practice launches
+do not count as discoveries. Each mission begins with the controls in place
+and waits for the student to launch a star.
 
 Press anywhere to place the star, drag in the direction you want it to move,
 then release. A longer arrow gives a higher speed. Try copying the dotted
@@ -217,6 +219,8 @@ Use `?level=1-end` to replay from a completed catalogue with a live rosette.
 3. Choose **Continue** to activate the two editors. Pull the cyan dot up
    or down in the highlighted edge-on panel to give the star vertical
    velocity. If the arrow has zero length, grab the dot inside the gold ring.
+4. Adjust the ring or arrow in the face-on panel. Both views control the
+   same star. Watch the orbit for three seconds before the mission opens.
 
 Positive axes are labelled x (red), y (green) and z (blue). The rotating
 triad and the fixed panel indicators use the same projections as the star.

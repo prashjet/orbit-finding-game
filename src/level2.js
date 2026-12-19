@@ -80,6 +80,7 @@ export function startLevel2(frozen, onSphere, entry) {
   const previews = createPreviews()
   let discover = null
   let upcomingMission = null
+  let practice = null
   const escapeNotice = 'Too fast! This star is escaping the galaxy. Try a shorter arrow.'
   let pending = null
   let check = null
@@ -194,7 +195,6 @@ export function startLevel2(frozen, onSphere, entry) {
     collection.visit(3,state.initial)
     setupThird()
     upcomingMission='third'
-    if (developer) recognise()
   }
 
   function setupThird() {
@@ -214,7 +214,7 @@ export function startLevel2(frozen, onSphere, entry) {
     displayLevel(true)
     setupThird()
     yaw=-.6
-    relaunch()
+    readyToLaunch()
   }
 
   if (developer) {
@@ -356,7 +356,9 @@ export function startLevel2(frozen, onSphere, entry) {
     section.classList.add('editable', 'highlight')
     panels.y.setAttribute('aria-label', 'Edit position and velocity in x and y')
     panels.z.setAttribute('aria-label', 'Edit position and velocity in x and z')
-    intro.textContent = 'Drag the cyan dot inside the gold ring up or down in the edge-on view to launch your star out of the plane.'
+    readyToLaunch()
+    practice = 'z'
+    intro.textContent = '1 / 2   Both views control the same star. In the edge-on view, drag the cyan dot up or down to launch it out of the plane.'
     intro.hidden = false
   }
 
@@ -403,6 +405,16 @@ export function startLevel2(frozen, onSphere, entry) {
       launch['v'+u]*arrowScale*scale, -launch['v'+v]*arrowScale*scale, event.pointerType)
   }
 
+  function readyToLaunch() {
+    state.star = null
+    state.path = []
+    state.previous = []
+    steps = remaining = 0
+    check = pending = null
+    diagnostics.textContent = 'Drag a ring or arrow to launch a star.'
+    message('Drag a gold ring or cyan arrow in any small view to launch your star.')
+  }
+
   function relaunch() {
     state.star = { ...state.initial }
     state.previous = state.path
@@ -418,6 +430,7 @@ export function startLevel2(frozen, onSphere, entry) {
 
   for (const [axis, panel] of Object.entries(panels)) {
     panel.onpointerdown = event => {
+      if (practice && practice !== axis) return
       if (stage !== 'edit' || drag || rotation || event.button !== 0) return
       collection.cancel()
       const start = pointer(event, axis)
@@ -438,18 +451,26 @@ export function startLevel2(frozen, onSphere, entry) {
     panel.onpointerup = event => {
       if (event.pointerId !== drag?.id) return
       state.initial = edit(drag.original, axis, drag.mode, drag.start, pointer(event, axis))
-      if (!third && !discover && state.initial.vz !== 0) {
-        section.classList.remove('highlight')
-        section.classList.add('playing')
-        document.querySelector('#spaceCatalogue').hidden = false
-        discover = createSpatialCatalogue(message,unlockThird,previews)
-        resize()
-        upcomingMission='disc'
-      }
+      const original = drag.original
       drag = null
-      relaunch()
-      if (discover) collection.visit(third ? 3 : 2,state.initial)
       panel.style.cursor = 'grab'
+      // Keep the guided handles in reach after a tap or a sideways drag.
+      if (practice === 'z' && state.initial.vz === 0) {
+        state.initial = original
+        return
+      }
+      if (practice && Object.keys(original).every(key=>state.initial[key] === original[key])) return
+      relaunch()
+      if (practice === 'z') {
+        practice = 'y'
+        section.classList.remove('highlight')
+        section.classList.add('face-practice')
+        message('2 / 2   Now drag the cyan arrow or gold ring in the face-on view. Watch what changes in both views.')
+      } else if (practice === 'y') {
+        practice = 'watch'
+        section.classList.remove('face-practice')
+        message('Watch the same orbit from all three angles.')
+      } else if (discover) collection.visit(third ? 3 : 2,state.initial)
     }
     panel.onlostpointercapture = event => {
       if (event.pointerId !== drag?.id) return
@@ -561,7 +582,16 @@ export function startLevel2(frozen, onSphere, entry) {
         if (stage === 'look' && !intro.hidden) intro.textContent = cameraPrompt
       }
       state.brightness = ease((now-relaunched)/300)
-      if (!drag) advance(seconds)
+      if (!drag && state.star) advance(seconds)
+      if (practice === 'watch' && !rotation && steps*dt >= 3*speed) {
+        practice = null
+        section.classList.add('playing')
+        discCatalogue.hidden = false
+        discover = createSpatialCatalogue(message,unlockThird,previews)
+        collection.visit(2,state.initial)
+        resize()
+        upcomingMission='disc'
+      }
       if (steps*dt >= 4*speed && intro.textContent === escapeNotice) guide.classList.add('dismissed')
       if (!drag && check) runCheck()
       if (!drag && !rotation && pending && steps*dt >= pending.delay*speed) {
@@ -589,7 +619,7 @@ export function startLevel2(frozen, onSphere, entry) {
     // Opening the sidebar resizes and clears the canvases. Pause only after
     // drawing the new layout so the orbit stays visible behind the mission.
     if (upcomingMission) {
-      showTargets(upcomingMission)
+      showTargets(upcomingMission,readyToLaunch)
       upcomingMission=null
     }
     animationFrame = requestAnimationFrame(frame)
@@ -629,8 +659,7 @@ export function startLevel2(frozen, onSphere, entry) {
       const level=collection.level
       displayLevel(false)
       state.initial=collection.launch(2) ?? reference
-      state.path=[]
-      relaunch()
+      readyToLaunch()
       if (level===3) {
         discScene=snapshot()
         resumeThird()

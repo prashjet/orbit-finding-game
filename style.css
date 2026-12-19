@@ -231,10 +231,12 @@ h2 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
 #space.editable #editors canvas { cursor: crosshair; }
 #editors div { transition: border-color .35s, box-shadow .35s; }
 #space.editable #editors div { border-color: #bcbada99; }
+#space.face-practice #editors #facePanel,
 #space.highlight #editors #edgePanel {
   border-color: #abf5ff;
   box-shadow: 0 0 18px #65e7ff40;
 }
+#space.face-practice #facePanel label,
 #space.highlight #edgePanel label { color: #abf5ff; }
 #space.ready #editors { transform: none; pointer-events: auto; opacity: 1; }
 

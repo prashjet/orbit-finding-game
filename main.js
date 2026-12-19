@@ -53,13 +53,15 @@ function diagnostics() {
 
 function teach(step) {
   lesson = step
-  coach.hidden = !step
+  coach.hidden = !step || step === 'watch'
   if (step === 'velocity') {
     launch = {x:-2,y:0,dx:.6,dy:1.4}
     hint.textContent = '1 / 2   Drag the cyan arrowhead to launch your star. A longer arrow means more speed.'
     view.resize()
   } else if (step === 'position') {
     hint.textContent = '2 / 2   Drag the gold ring to move the starting point. The velocity stays the same.'
+  } else if (step === 'watch') {
+    hint.textContent = 'Watch how the new starting point changes the path.'
   } else {
     view.resize()
     hint.textContent = 'Find three different paths. Adjust the ring or arrow, or drag elsewhere to start again.'
@@ -68,7 +70,7 @@ function teach(step) {
 }
 
 function redraw() {
-  if (lesson) {
+  if (lesson && !coach.hidden) {
     const tip = lesson === 'velocity'
     const p = drag?.preview ?? launch
     const [x,y] = view.screen({x:p.x+(tip?p.dx:0), y:p.y+(tip?p.dy:0)})
@@ -165,11 +167,12 @@ canvas.addEventListener('pointerup', event => {
     announced = true
     clear.disabled = true
     teach('position')
+  } else if (lesson === 'position') {
+    announced = true
+    clear.disabled = true
+    teach('watch')
+    if (frame === null) frame = requestAnimationFrame(animate)
   } else {
-    if (lesson) {
-      teach(null)
-      showTargets('sphere')
-    }
     collection.visit(1,initial)
   }
 })
@@ -208,6 +211,17 @@ function animate(now) {
   const seconds = Math.max(0, Math.min((now-lastTime)/1000, 0.1))
   elapsed += seconds
   lastTime = now
+  if (lesson === 'watch' && elapsed >= 3) {
+    frame = null
+    showTargets('sphere', () => {
+      star = result = null
+      view.startTrail(false)
+      diagnostics()
+      teach(null)
+      collection.visit(1,initial)
+    })
+    return
+  }
   if (!escaped) {
     remaining += seconds*speed
     while (remaining >= dt) {
@@ -222,11 +236,11 @@ function animate(now) {
   }
   if (escaped) {
     const notice = 'Too fast! Your star escaped the galaxy. Try a shorter arrow.'
-    if (!escapeNotice) hint.textContent = lesson
+    if (!escapeNotice) hint.textContent = lesson === 'position'
       ? 'This star escaped! Now drag the gold ring to change where it starts.'
       : notice
     escapeNotice += seconds
-    if (lesson || escapeNotice >= 4) {
+    if (lesson === 'position' || escapeNotice >= 4) {
       if (hint.textContent === notice) hint.textContent = instructions
       frame = null
       return
@@ -322,7 +336,10 @@ setupCatalogue()
 const saved = collection.launch(1)
 if (saved) {
   launch={x:saved.x,y:saved.y,dx:saved.vx*velocityScale,dy:saved.vy*velocityScale}
-  launchStar()
+  redraw()
+} else if (collection.returning) {
+  launch={x:-2,y:0,dx:.6,dy:1.4}
+  redraw()
 }
 if (openTransfer) openTransfer()
 else if (level === '1-end') {

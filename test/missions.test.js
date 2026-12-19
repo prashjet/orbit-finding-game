@@ -60,6 +60,10 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   events.pointerdown({...click,clientX:200})
   events.pointerup({...click,clientX:240})
   assert.equal(nodes['#coach'].hidden,true)
+  const start=performance.now()
+  for(let i=1;i<=29;i++) frame(start+i*100)
+  assert.ok(!panel.open)
+  frame(start+3100)
   assert.ok(panel.open && nodes['#shapes'].hidden)
   assert.equal(nodes['#missionTitle'].textContent,'Your mission')
   assert.match(nodes['#missionGoal'].textContent,/three of these paths/)
@@ -68,12 +72,16 @@ test('a mission review pauses the launch and preserves discovery progress', asyn
   const {collection}=await import('../src/collection.js')
   assert.equal(collection.launch(1).vy,.5)
   assert.equal(collection.launch(1).x,-1.6)
+  const {frozenPlane}=await import('../src/render.js')
+  assert.equal(frozenPlane().path.length,0)
+  assert.equal(collection.entries.length,0)
+  events.pointerdown({...click,clientX:240})
+  events.pointerup({...click,clientX:250})
   let time=performance.now()
   function watch(n) {
     for(let i=0;i<n;i++) frame(time+=100)
   }
   watch(10)
-  const {frozenPlane}=await import('../src/render.js')
   const samples=frozenPlane().path.length
   assert.ok(samples>0)
   nodes['#sphereBrief'].onclick()
